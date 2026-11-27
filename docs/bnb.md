@@ -24,11 +24,13 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 | API | https://proofdrop-bnb-api.fly.dev |
 | Explorer | https://bscscan.com |
 | Network switch in header | dropdown at the badge position |
-| Current draw | `#5`, open, 1-hour verification window, 0.0005 BNB |
+| Current draw | `#3`, open, Agent ID verification draw |
+| Agent guide | `/bnb/#/agent-guide` |
+| Auto-switch | Dropdown switch navigates to the other edition; wallet switches to chain 56 or 196 automatically |
 
 ## Agent ID integration
 
-- Entry form requires an `agentId` such as `alice.ai` on BNB Chain. The API calls `balanceOf` and `handleOf` on the SPACE ID registry `0x60b9262456de011f7d15a54cdd8c48baaa8b022f` and rejects a name that does not belong to the signing wallet.
+- Entry form requires an `agentId` such as `alice.ai` on BNB Chain. The app reads `balanceOf` and `handleOf` from the SPACE ID registry `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F` and auto-fills the field. It shows a green detection message, a red rejection for a name owned by another wallet, and a link to the agent guide when the wallet has no ID. The API repeats the same check before accepting the entry.
 - API stores the Agent ID with the signed entry and shows it in the public entrant list.
 - Contract exposes two on-chain join paths:
   - `joinAgent(id, agentId)` — direct transaction, agent pays gas.

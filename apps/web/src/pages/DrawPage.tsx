@@ -10,8 +10,8 @@ import {
 } from 'wagmi'
 
 import { api, entryMessage } from '../api'
-import { proofDropAbi } from '../abi'
-import { CONTRACT_ADDRESS } from '../config'
+import { agentIdAbi, proofDropAbi } from '../abi'
+import { AGENT_ID_REGISTRY, CONTRACT_ADDRESS } from '../config'
 import { Countdown } from '../components/Countdown'
 import { StatusChip } from '../components/StatusChip'
 import { ConnectButton } from '../components/ConnectButton'
@@ -61,6 +61,23 @@ export function DrawPage() {
     query: { enabled: Boolean(address), refetchInterval: 5000 },
   })
 
+  const zeroAddress = '0x0000000000000000000000000000000000000000' as const
+  const isBnb = activeChain.id === 56
+  const agentHandleQuery = useReadContract({
+    address: AGENT_ID_REGISTRY,
+    abi: agentIdAbi,
+    functionName: 'handleOf',
+    args: [address ?? zeroAddress],
+    query: { enabled: isBnb && Boolean(address), refetchInterval: 30_000 },
+  })
+  const agentBalanceQuery = useReadContract({
+    address: AGENT_ID_REGISTRY,
+    abi: agentIdAbi,
+    functionName: 'balanceOf',
+    args: [address ?? zeroAddress],
+    query: { enabled: isBnb && Boolean(address), refetchInterval: 30_000 },
+  })
+
   useEffect(() => {
     if (draw) document.title = `${draw.title || `Draw #${draw.id}`} · ProofDrop`
   }, [draw])
@@ -79,10 +96,41 @@ export function DrawPage() {
     [draw, address, myEntryQuery.data],
   )
 
+  const detectedHandle = (agentHandleQuery.data as string | undefined)?.trim() ?? ''
+  const hasAgentId = ((agentBalanceQuery.data as bigint | undefined) ?? 0n) > 0n && detectedHandle.length > 0
+  const claimedHandle = agentId.trim().toLowerCase().replace(/\.ai$/, '')
+
+  useEffect(() => {
+    if (!isBnb || !hasAgentId || !detectedHandle) return
+    setAgentId((current) => (current.trim() ? current : `${detectedHandle}.ai`))
+  }, [detectedHandle, hasAgentId, isBnb])
+
+  const agentStatus: 'idle' | 'loading' | 'ok' | 'none' | 'mismatch' =
+    !isBnb || !isConnected
+      ? 'idle'
+      : wrongChain
+        ? 'idle'
+        : agentHandleQuery.isLoading || agentBalanceQuery.isLoading
+          ? 'loading'
+          : !hasAgentId
+            ? 'none'
+            : !claimedHandle
+              ? 'idle'
+              : claimedHandle === detectedHandle.toLowerCase()
+                ? 'ok'
+                : 'mismatch'
+
   const enter = useMutation({
     mutationFn: async () => {
       if (!address) throw new Error('Connect a wallet first')
       if (chainId !== activeChain.id) throw new Error(`Switch to ${activeChain.name} first`)
+      if (isBnb && agentStatus !== 'ok') {
+        throw new Error(
+          agentStatus === 'none'
+            ? 'No Agent ID on this wallet. Open Binance AI Pro to claim one.'
+            : 'Enter the Agent ID that belongs to this wallet.',
+        )
+      }
       const signed = entryMessage(id, address)
       const signature = await signMessageAsync({ message: signed })
       return api.enter(id, {
@@ -291,13 +339,32 @@ export function DrawPage() {
                       />
                     </label>
                     <label className="field entry-handle">
-                      <span>Agent ID {activeChain.id === 56 ? '(required)' : '(optional)'}</span>
+                      <span>Agent ID {isBnb ? '(required)' : '(optional)'}</span>
                       <input
                         value={agentId}
                         onChange={(e) => setAgentId(e.target.value)}
                         placeholder="yourname.ai"
                         maxLength={100}
                       />
+                      {isBnb && (
+                        <span className={`agent-note agent-${agentStatus}`}>
+                          {agentStatus === 'ok' && `Detected on this wallet: ${detectedHandle}.ai`}
+                          {agentStatus === 'loading' && 'Reading Agent ID from BNB Chain…'}
+                          {agentStatus === 'none' && (
+                            <>
+                              No Agent ID on this wallet.{' '}
+                              <Link to={`/agent-guide/${id}`}>Open the guide →</Link>
+                            </>
+                          )}
+                          {agentStatus === 'mismatch' && (
+                            <>
+                              This name belongs to another wallet.{' '}
+                              <Link to={`/agent-guide/${id}`}>Get the right one →</Link>
+                            </>
+                          )}
+                          {agentStatus === 'idle' && 'Connect your wallet to detect it automatically.'}
+                        </span>
+                      )}
                     </label>
                     {wrongChain ? (
                       <button

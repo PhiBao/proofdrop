@@ -41,6 +41,7 @@ export function NetworkSwitch() {
             <span className="mono-label">NETWORK</span>
             <span className="mono">{activeChain.id}</span>
           </div>
+          <p className="network-hint mono">Wallet switches automatically on open.</p>
           {networks.map((network) => (
             <a
               key={network.id}

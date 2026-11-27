@@ -78,6 +78,7 @@ export function Layout() {
             <span className="mono-label">PROOF</span>
             <a href="https://1-2-413.tapekit.org" target="_blank" rel="noreferrer">DeWEB proof ↗</a>
             <Link to="/demo">Demo</Link>
+            {activeChain.id === 56 && <Link to="/agent-guide">Agent guide</Link>}
             <a href="https://github.com/PhiBao/proofdrop" target="_blank" rel="noreferrer">Source ↗</a>
             <a href={activeChain.id === 56 ? 'https://proofdrop.uconfidant.tech' : 'https://proofdrop-bnb.pages.dev'}>
               {activeChain.id === 56 ? 'X Layer app ↗' : 'BNB Chain app ↗'}

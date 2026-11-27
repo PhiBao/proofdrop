@@ -2792,3 +2792,84 @@ button.network-badge {
 .dot-muted {
   background: var(--muted);
 }
+
+.agent-note {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.agent-note a {
+  color: var(--orange);
+  text-decoration: underline;
+}
+
+.agent-ok {
+  color: var(--green);
+}
+
+.agent-none,
+.agent-mismatch {
+  color: var(--red);
+}
+
+/* ---------- agent guide ---------- */
+
+.guide-page {
+  max-width: 900px;
+}
+
+.guide-panel {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-panel p {
+  max-width: 680px;
+  margin: 12px 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.guide-panel strong {
+  color: var(--ink);
+}
+
+.guide-command {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.guide-command code {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.guide-note {
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.guide-help {
+  border-bottom: 0;
+  background: rgba(255, 77, 0, 0.04);
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.network-hint {
+  margin: 0 10px 8px;
+  color: var(--muted);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}

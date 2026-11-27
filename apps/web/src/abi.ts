@@ -132,3 +132,20 @@ export const proofDropAbi = [
     ],
   },
 ] as const
+
+export const agentIdAbi = [
+  {
+    type: 'function',
+    name: 'handleOf',
+    stateMutability: 'view',
+    inputs: [{ name: 'owner', type: 'address' }],
+    outputs: [{ name: '', type: 'string' }],
+  },
+  {
+    type: 'function',
+    name: 'balanceOf',
+    stateMutability: 'view',
+    inputs: [{ name: 'owner', type: 'address' }],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+] as const

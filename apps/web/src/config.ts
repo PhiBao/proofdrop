@@ -17,3 +17,5 @@ export const EXPLORER =
 
 export const APP_NAME = 'ProofDrop'
 export const APP_TAGLINE = 'Giveaways no one has to trust.'
+
+export const AGENT_ID_REGISTRY = '0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F' as `0x${string}`
