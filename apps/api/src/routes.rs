@@ -21,7 +21,8 @@ use crate::sync;
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentJoinQuery {
-    pub agent_id: String,
+    pub agent_id: Option<String>,
+    pub address: Option<String>,
 }
 
 async fn agent_join(
@@ -29,13 +30,35 @@ async fn agent_join(
     Path(id): Path<u64>,
     Query(query): Query<AgentJoinQuery>,
 ) -> Result<Json<Value>, ApiError> {
-    let agent_id = query.agent_id.trim();
-    if agent_id.is_empty() || agent_id.len() > 100 {
-        return Err(ApiError::BadRequest("agentId must be 1-100 characters".into()));
-    }
     if state.cfg.chain_id != 56 {
         return Err(ApiError::BadRequest("Agent join is only available on BNB Chain".into()));
     }
+
+    let (agent_id, from): (String, Option<String>) = if let Some(address) = query.address.as_deref() {
+        let parsed = Address::from_str(address.trim())
+            .map_err(|_| ApiError::BadRequest("invalid address".into()))?;
+        match chain::agent_id_of(&state.cfg.rpc_url, parsed)
+            .await
+            .map_err(ApiError::internal)?
+        {
+            Some(handle) => (handle, Some(format!("{:#x}", parsed).to_lowercase())),
+            None => {
+                return Err(ApiError::BadRequest(
+                    "This wallet has no Agent ID. Claim one in Binance AI Pro first.".into(),
+                ))
+            }
+        }
+    } else if let Some(agent_id) = query.agent_id.as_deref() {
+        let trimmed = agent_id.trim();
+        if trimmed.is_empty() || trimmed.len() > 100 {
+            return Err(ApiError::BadRequest("agentId must be 1-100 characters".into()));
+        }
+        (trimmed.to_string(), None)
+    } else {
+        return Err(ApiError::BadRequest(
+            "Provide address or agentId".into(),
+        ));
+    };
 
     let draw = load_draw(&state, id).await?;
     if draw.entries_root.is_some() {
@@ -47,7 +70,7 @@ async fn agent_join(
 
     let call = crate::chain::ProofDropAbi::joinAgentCall {
         id: U256::from(id),
-        agentId: agent_id.to_string(),
+        agentId: agent_id.clone(),
     };
     let input_data = format!("0x{}", hex::encode(alloy::sol_types::SolCall::abi_encode(&call)));
 
@@ -59,6 +82,7 @@ async fn agent_join(
         "inputData": input_data,
         "drawId": id,
         "agentId": agent_id,
+        "from": from,
         "title": draw.title,
         "prize": draw.prize,
         "closeTime": draw.close_time,
@@ -66,6 +90,13 @@ async fn agent_join(
         "explorer": state.cfg.explorer,
         "notice": "No token approval. This call only records the Agent ID in the public entrant list.",
         "verifyUrl": format!("{}/draws/{}", state.cfg.public_base_url, id),
+        "steps": [
+            format!("Run `baw wallet address --json` and use that address."),
+            format!("Fetch https://proofdrop-bnb-api.fly.dev/agent-join/{}?address=YOUR_ADDRESS", id),
+            "Preview the returned calldata with `baw contract-call preview --binanceChainId 56 --from YOUR_ADDRESS --to TO --value 0 --inputData INPUT_DATA --json`.",
+            "Show the parsed call and risks, then ask the user to confirm.",
+            "Execute with `baw contract-call execute --requestId REQUEST_ID --json` only after confirmation.",
+        ],
     })))
 }
 

@@ -296,3 +296,21 @@ pub async fn verify_agent_id(
     let actual = registry.handleOf(entrant).call().await?;
     Ok(actual.eq_ignore_ascii_case(handle))
 }
+
+/// Resolve the `.ai` handle owned by an address. Returns None if the wallet
+/// holds no Agent ID.
+pub async fn agent_id_of(rpc_url: &str, owner: Address) -> Result<Option<String>> {
+    let provider = provider(rpc_url)?;
+    let registry = AgentIdAbi::new(AGENT_ID_REGISTRY.parse()?, &provider);
+    let balance = registry.balanceOf(owner).call().await?;
+    if balance == U256::ZERO {
+        return Ok(None);
+    }
+    let handle = registry.handleOf(owner).call().await?;
+    let handle = handle.trim();
+    if handle.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(format!("{handle}.ai")))
+    }
+}

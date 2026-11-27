@@ -2873,3 +2873,31 @@ button.network-badge {
   font-size: 0.58rem;
   line-height: 1.4;
 }
+
+.agent-id-field {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent-id-field:hover {
+  border-color: var(--orange);
+}
+
+.agent-id-field.agent-ok {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.agent-id-field.agent-none,
+.agent-id-field.agent-mismatch {
+  border-color: var(--red);
+  color: var(--red);
+}

@@ -28,15 +28,11 @@ Never override these:
 5. **Only BNB Chain 56.** Do not join on another network.
 6. **One entry per wallet.** Do not retry a duplicate entry.
 
-## Install
+## No installation required
 
-In an agent that supports the open Skills format:
+Binance AI Pro already has the Agentic Wallet Skills built in. Do not run `npx skills add`; Binance AI's sandbox may refuse to install third-party skills. Use only the built-in `baw` commands described here.
 
-```bash
-npx skills add https://github.com/PhiBao/proofdrop/tree/main/skills/proofdrop-agent-join
-```
-
-In Binance AI Pro the standard wallet Skills are built in; install this skill only if the agent does not already know ProofDrop.
+This file is a reference for the agent. If the agent already understands these steps, follow them directly.
 
 ## Flow
 
@@ -87,18 +83,25 @@ Show the user these facts before any wallet action:
 
 If `status` is not `open`, stop.
 
-### 4. Get the join calldata
+### 4. Get the join calldata from the wallet address
+
+Use the wallet address from step 2. The API resolves the Agent ID from the SPACE ID registry, so the user does not type it.
 
 ```bash
-curl -s "https://proofdrop-bnb-api.fly.dev/agent-join/{drawId}?agentId={handle}.ai"
+curl -s "https://proofdrop-bnb-api.fly.dev/agent-join/{drawId}?address={walletAddress}"
 ```
+
+If the wallet has no Agent ID, the API returns an error and the agent must stop.
 
 The JSON contains:
 
 - `chainId`: 56
+- `from`: the wallet address
 - `to`: the ProofDrop escrow contract
 - `value`: "0"
 - `inputData`: ABI-encoded `joinAgent(uint256,string)`
+- `agentId`: the resolved `.ai` name
+- `steps`: exact preview and execute commands
 - `notice`: no token approval
 
 Use these values in the preview. Do not modify `inputData`.

@@ -338,34 +338,29 @@ export function DrawPage() {
                         maxLength={50}
                       />
                     </label>
-                    <label className="field entry-handle">
+                    <div className="field entry-handle">
                       <span>Agent ID {isBnb ? '(required)' : '(optional)'}</span>
-                      <input
-                        value={agentId}
-                        onChange={(e) => setAgentId(e.target.value)}
-                        placeholder="yourname.ai"
-                        maxLength={100}
-                      />
-                      {isBnb && (
-                        <span className={`agent-note agent-${agentStatus}`}>
-                          {agentStatus === 'ok' && `Detected on this wallet: ${detectedHandle}.ai`}
-                          {agentStatus === 'loading' && 'Reading Agent ID from BNB Chain…'}
-                          {agentStatus === 'none' && (
-                            <>
-                              No Agent ID on this wallet.{' '}
-                              <Link to={`/agent-guide/${id}`}>Open the guide →</Link>
-                            </>
-                          )}
-                          {agentStatus === 'mismatch' && (
-                            <>
-                              This name belongs to another wallet.{' '}
-                              <Link to={`/agent-guide/${id}`}>Get the right one →</Link>
-                            </>
-                          )}
-                          {agentStatus === 'idle' && 'Connect your wallet to detect it automatically.'}
-                        </span>
+                      {isBnb ? (
+                        <button
+                          type="button"
+                          className={`agent-id-field agent-${agentStatus}`}
+                          onClick={() => { window.location.href = `/agent-guide/${id}` }}
+                        >
+                          {agentStatus === 'ok' && `${detectedHandle}.ai · verified`}
+                          {agentStatus === 'loading' && 'Checking Agent ID on BNB Chain…'}
+                          {agentStatus === 'none' && 'No Agent ID · claim in Binance AI Pro →'}
+                          {agentStatus === 'mismatch' && 'Agent ID mismatch · open guide →'}
+                          {agentStatus === 'idle' && 'Connect wallet to detect Agent ID →'}
+                        </button>
+                      ) : (
+                        <input
+                          value={agentId}
+                          onChange={(e) => setAgentId(e.target.value)}
+                          placeholder="yourname.ai (optional)"
+                          maxLength={100}
+                        />
                       )}
-                    </label>
+                    </div>
                     {wrongChain ? (
                       <button
                         className="btn btn-solid btn-lg"

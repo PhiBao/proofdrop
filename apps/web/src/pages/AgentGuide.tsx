@@ -50,13 +50,14 @@ export function AgentGuide() {
       </section>
 
       <section className="guide-panel">
-        <span className="mono-label">1B · TEACH THE AGENT PROOFDROP</span>
+        <span className="mono-label">1B · NO SKILL INSTALL NEEDED</span>
         <p>
-          If Binance AI Pro does not know ProofDrop yet, install the ProofDrop skill. It gives
-          the agent the public API endpoints, the exact contract call, and the safety rules:
-          no token approval, no BNB value, preview before execute.
+          Binance AI Pro already has the Agentic Wallet tools built in. Do not run <code>npx</code>.
+          Tell the agent to use <code>baw wallet address</code>, then fetch the join calldata from
+          the public API using that address. The API reads your Agent ID from BNB Chain, so you
+          never type it.
         </p>
-        <div className="guide-command"><code>npx skills add https://github.com/PhiBao/proofdrop/tree/main/skills/proofdrop-agent-join</code></div>
+        <div className="guide-command"><code>https://proofdrop-bnb-api.fly.dev/agent-join/{drawId}?address=YOUR_WALLET_ADDRESS</code></div>
       </section>
 
       <section className="guide-panel">
