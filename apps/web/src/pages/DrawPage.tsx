@@ -378,10 +378,14 @@ export function DrawPage() {
                     ) : (
                       <button
                         className="btn btn-solid btn-lg"
-                        disabled={enter.isPending}
+                        disabled={enter.isPending || (isBnb && agentStatus !== 'ok')}
                         onClick={() => enter.mutate()}
                       >
-                        {enter.isPending ? 'Signing…' : 'Enter free'}
+                        {enter.isPending
+                          ? 'Signing…'
+                          : isBnb && agentStatus !== 'ok'
+                            ? agentStatus === 'loading' ? 'Checking Agent ID…' : 'Agent ID required'
+                            : 'Enter free'}
                       </button>
                     )}
                   </div>

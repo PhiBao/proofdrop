@@ -18,6 +18,57 @@ use crate::models::*;
 use crate::state::AppState;
 use crate::sync;
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentJoinQuery {
+    pub agent_id: String,
+}
+
+async fn agent_join(
+    State(state): State<AppState>,
+    Path(id): Path<u64>,
+    Query(query): Query<AgentJoinQuery>,
+) -> Result<Json<Value>, ApiError> {
+    let agent_id = query.agent_id.trim();
+    if agent_id.is_empty() || agent_id.len() > 100 {
+        return Err(ApiError::BadRequest("agentId must be 1-100 characters".into()));
+    }
+    if state.cfg.chain_id != 56 {
+        return Err(ApiError::BadRequest("Agent join is only available on BNB Chain".into()));
+    }
+
+    let draw = load_draw(&state, id).await?;
+    if draw.entries_root.is_some() {
+        return Err(ApiError::Conflict("entries are already locked".into()));
+    }
+    if Utc::now().timestamp() >= draw.close_time {
+        return Err(ApiError::Conflict("entries are closed".into()));
+    }
+
+    let call = crate::chain::ProofDropAbi::joinAgentCall {
+        id: U256::from(id),
+        agentId: agent_id.to_string(),
+    };
+    let input_data = format!("0x{}", hex::encode(alloy::sol_types::SolCall::abi_encode(&call)));
+
+    Ok(Json(json!({
+        "chainId": state.cfg.chain_id,
+        "contract": state.cfg.contract.to_string(),
+        "to": state.cfg.contract.to_string(),
+        "value": "0",
+        "inputData": input_data,
+        "drawId": id,
+        "agentId": agent_id,
+        "title": draw.title,
+        "prize": draw.prize,
+        "closeTime": draw.close_time,
+        "entryCount": draw.entry_count,
+        "explorer": state.cfg.explorer,
+        "notice": "No token approval. This call only records the Agent ID in the public entrant list.",
+        "verifyUrl": format!("{}/draws/{}", state.cfg.public_base_url, id),
+    })))
+}
+
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health))
@@ -26,6 +77,7 @@ pub fn router(state: AppState) -> Router {
         .route("/draws", get(list_draws))
         .route("/draws/{id}", get(get_draw))
         .route("/draws/{id}/entries", get(list_entries).post(enter))
+        .route("/agent-join/{id}", get(agent_join))
         .route("/draws/{id}/metadata", post(metadata))
         .route("/draws/{id}/merkle", get(merkle_view))
         .route("/draws/{id}/commit", post(commit))

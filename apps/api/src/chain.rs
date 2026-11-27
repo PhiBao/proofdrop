@@ -2,6 +2,7 @@ use alloy::network::EthereumWallet;
 use alloy::primitives::{Address, B256, U256};
 use alloy::providers::{Provider, ProviderBuilder};
 use alloy::signers::local::PrivateKeySigner;
+use alloy::sol_types::SolCall;
 use alloy::sol;
 use anyhow::{Context, Result};
 
@@ -43,6 +44,7 @@ sol! {
         function settle(uint256 id, address winner, bytes32[] calldata proof) external;
         function claim() external;
         function refund(uint256 id) external;
+        function joinAgent(uint256 id, string calldata agentId) external;
     }
 
     #[sol(rpc)]

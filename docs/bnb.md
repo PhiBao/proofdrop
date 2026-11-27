@@ -26,6 +26,8 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 | Network switch in header | dropdown at the badge position |
 | Current draw | `#3`, open, Agent ID verification draw |
 | Agent guide | `/bnb/#/agent-guide` |
+| Agent skill | `skills/proofdrop-agent-join/SKILL.md` |
+| Join calldata API | `GET /agent-join/{id}?agentId=kiter.ai` |
 | Auto-switch | Dropdown switch navigates to the other edition; wallet switches to chain 56 or 196 automatically |
 
 ## Agent ID integration
@@ -36,6 +38,7 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
   - `joinAgent(id, agentId)` — direct transaction, agent pays gas.
   - `joinAgentWithSignature(id, agent, agentId, signature)` — gasless relayed transaction; relayer pays gas and the contract binds the agent address.
 - Both emit `AgentJoined(id, agent, agentId)` for public verification.
+- The Binance skill reads the Agent ID from `baw wallet agent-id` and stops if no `.ai` name is claimed. It previews a zero-value `joinAgent` call before execution and never asks for token approval.
 
 The Merkle leaf remains `keccak256(abi.encodePacked(uint32(index), address))` so the existing settlement proof stays valid. The Agent ID is identity metadata bound by the on-chain event.
 

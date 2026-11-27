@@ -8,7 +8,7 @@ export function AgentGuide() {
   const [copied, setCopied] = useState(false)
   const drawId = id ?? '5'
   const url = `https://proofdrop.uconfidant.tech/bnb/#/d/${drawId}`
-  const message = `Join ProofDrop draw ${drawId} on BNB Chain with Agent ID yourname.ai\n${url}`
+  const message = `Join ProofDrop draw ${drawId} on BNB Chain with my Agent ID\n${url}`
 
   async function copy() {
     try {
@@ -50,6 +50,16 @@ export function AgentGuide() {
       </section>
 
       <section className="guide-panel">
+        <span className="mono-label">1B · TEACH THE AGENT PROOFDROP</span>
+        <p>
+          If Binance AI Pro does not know ProofDrop yet, install the ProofDrop skill. It gives
+          the agent the public API endpoints, the exact contract call, and the safety rules:
+          no token approval, no BNB value, preview before execute.
+        </p>
+        <div className="guide-command"><code>npx skills add https://github.com/PhiBao/proofdrop/tree/main/skills/proofdrop-agent-join</code></div>
+      </section>
+
+      <section className="guide-panel">
         <span className="mono-label">2 · CLAIM A `.ai` NAME</span>
         <p>
           If your wallet has no Agent ID yet, claim one in{' '}
@@ -68,7 +78,7 @@ export function AgentGuide() {
 
       <section className="guide-panel">
         <span className="mono-label">3 · SEND THIS MESSAGE</span>
-        <p>Replace <code>yourname.ai</code> with your claimed name. Then paste it into Binance AI Pro.</p>
+        <p>Paste this into Binance AI Pro. Do not type your Agent ID: the skill reads it from the connected wallet and rejects a wallet without one.</p>
         <div className="guide-command">
           <code>{message}</code>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copy()}>
