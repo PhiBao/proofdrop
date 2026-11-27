@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAccount } from 'wagmi'
 
 import { ConnectButton } from './ConnectButton'
+import { NetworkSwitch } from './NetworkSwitch'
 import { Logo } from './Logo'
 import { activeChain } from '../wagmi'
 import { useSwitchToActiveChain } from '../hooks/useActiveChain'
@@ -32,10 +33,7 @@ export function Layout() {
           ))}
         </nav>
         <div className="header-right">
-          <span className="network-badge mono">
-            <span className="dot dot-good" />
-            {activeChain.id === 196 ? 'X LAYER' : activeChain.id === 56 ? 'BNB CHAIN' : 'X LAYER TESTNET'}
-          </span>
+          <NetworkSwitch />
           <ConnectButton />
         </div>
       </header>

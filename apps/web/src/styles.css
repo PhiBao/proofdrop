@@ -2755,3 +2755,40 @@ code {
     width: auto;
   }
 }
+
+/* ---------- network switch ---------- */
+
+.network-switch {
+  position: relative;
+}
+
+button.network-badge {
+  cursor: pointer;
+}
+
+.network-chevron {
+  margin-left: 6px;
+  font-size: 0.7rem;
+}
+
+.network-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 232px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
+  padding: 8px;
+  z-index: 45;
+}
+
+.network-menu .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot-muted {
+  background: var(--muted);
+}
