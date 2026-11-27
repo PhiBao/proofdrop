@@ -2,6 +2,7 @@ use std::path::Path;
 
 use anyhow::Context;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
+use sqlx::Row;
 use sqlx::SqlitePool;
 
 pub async fn connect(database_url: &str) -> anyhow::Result<SqlitePool> {
@@ -91,5 +92,23 @@ async fn migrate(pool: &SqlitePool) -> anyhow::Result<()> {
     .execute(pool)
     .await
     .context("running migrations")?;
+
+    // Older databases predate the Agent ID column. Add it without dropping data.
+    let columns = sqlx::query("PRAGMA table_info(entries)")
+        .fetch_all(pool)
+        .await
+        .context("reading entries schema")?;
+    let has_agent_id = columns.iter().any(|row| {
+        row.try_get::<String, _>("name")
+            .map(|name| name == "agent_id")
+            .unwrap_or(false)
+    });
+    if !has_agent_id {
+        sqlx::query("ALTER TABLE entries ADD COLUMN agent_id TEXT")
+            .execute(pool)
+            .await
+            .context("adding agent_id column")?;
+    }
+
     Ok(())
 }

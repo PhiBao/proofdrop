@@ -40,6 +40,7 @@ pub struct EntryRow {
 }
 
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct EntryView {
     pub index: u32,
     pub address: String,
