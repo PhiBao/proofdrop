@@ -24,6 +24,7 @@ contract ProofDrop {
     error TransferFailed();
     error Reentrancy();
     error NothingToClaim();
+    error BadSignature();
 
     struct Draw {
         address creator;
@@ -60,6 +61,7 @@ contract ProofDrop {
     event ClaimQueued(address indexed winner, uint256 amount);
     event Claimed(address indexed account, uint256 amount);
     event Refunded(uint256 indexed id, address indexed creator, uint256 prize);
+    event AgentJoined(uint256 indexed id, address indexed agent, string agentId);
 
     uint256 public constant SEED_DELAY = 5;
     uint256 public constant SEED_WINDOW = 256;
@@ -107,6 +109,47 @@ contract ProofDrop {
     function feeFor(uint256 prize) public view returns (uint256) {
         uint256 proportional = (prize * feeBps) / 10_000;
         return proportional > minFee ? proportional : minFee;
+    }
+
+    /// @notice Direct on-chain Agent ID join. The agent pays gas itself.
+    function joinAgent(uint256 id, string calldata agentId) external {
+        _recordAgentJoin(id, msg.sender, agentId);
+    }
+
+    /// @notice Gasless Agent ID join. The agent signs off-chain; a relayer submits and pays gas.
+    function joinAgentWithSignature(
+        uint256 id,
+        address agent,
+        string calldata agentId,
+        bytes calldata signature
+    ) external {
+        if (signature.length != 65) revert BadSignature();
+
+        bytes32 message = keccak256(
+            abi.encode("ProofDrop agent join", block.chainid, address(this), id, agent, agentId)
+        );
+        bytes32 digest = keccak256(
+            abi.encodePacked("\x19Ethereum Signed Message:\n32", message)
+        );
+
+        bytes32 r;
+        bytes32 s;
+        uint8 v = uint8(signature[64]);
+        if (v < 27) v += 27;
+        assembly {
+            r := calldataload(add(signature.offset, 0))
+            s := calldataload(add(signature.offset, 32))
+        }
+
+        if (ecrecover(digest, v, r, s) != agent) revert BadSignature();
+        _recordAgentJoin(id, agent, agentId);
+    }
+
+    function _recordAgentJoin(uint256 id, address agent, string calldata agentId) internal {
+        if (id == 0 || id >= nextId) revert InvalidState();
+        Draw storage d = _draws[id];
+        if (block.timestamp > d.closeTime || d.entriesRoot != bytes32(0)) revert InvalidState();
+        emit AgentJoined(id, agent, agentId);
     }
 
     function createDraw(

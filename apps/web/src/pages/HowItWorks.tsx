@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { activeChain, nativeSymbol } from '../wagmi'
 
 export function HowItWorks() {
   return (
@@ -40,7 +41,7 @@ export function HowItWorks() {
           <h2>The list is frozen.</h2>
           <p>
             After the entry window closes, the list is hashed into an index-bound Merkle
-            root and committed on X Layer. The contract fixes a future seed block at the
+            root and committed on {activeChain.name}. The contract fixes a future seed block at the
             same moment. No one can add, remove, or reorder an entry afterward.
           </p>
         </article>
@@ -103,7 +104,7 @@ winnerIndex = accumulator % entryCount`}</pre>
             <span>Change the result after the seed is captured.</span>
           </div>
           <div className="authority-row">
-            <strong>X Layer block producer</strong>
+            <strong>{activeChain.name} block producer</strong>
             <span>Produce the seed block.</span>
             <span>Rewrite a captured block hash. Bias risk is reduced by committing the list first; it is disclosed, not hidden.</span>
           </div>
@@ -116,7 +117,7 @@ winnerIndex = accumulator % entryCount`}</pre>
         <div className="verify-table">
           <div className="verify-row">
             <span className="mono-label">REAL</span>
-            <p>Prize escrow, entry signatures, Merkle commitment, seed capture, the circuit call, payout, and the proof page are real X Layer mainnet transactions in the live deployment.</p>
+            <p>Prize escrow, entry signatures, Merkle commitment, seed capture, the circuit call, payout, and the proof page are real {activeChain.name} mainnet transactions in the live deployment.</p>
           </div>
           <div className="verify-row">
             <span className="mono-label">DEWEB</span>
@@ -140,7 +141,7 @@ winnerIndex = accumulator % entryCount`}</pre>
           <summary>Why not Chainlink VRF?</summary>
           <p>
             A VRF is a trusted oracle abstraction. ProofDrop’s decision is a public circuit
-            whose netlist and inputs are on X Layer. You do not need to trust a second
+            whose netlist and inputs are on {activeChain.name}. You do not need to trust a second
             network or a subscription; you re-run the eval. The tradeoff is that the circuit
             is simple and the seed still comes from a block hash.
           </p>
@@ -182,7 +183,7 @@ winnerIndex = accumulator % entryCount`}</pre>
         <details>
           <summary>How does ProofDrop make money?</summary>
           <p>
-            A 1% protocol fee on the prize, minimum 0.0001 OKB, charged at escrow. Entrants
+            A 1% protocol fee on the prize, minimum 0.0001 {nativeSymbol}, charged at escrow. Entrants
             pay nothing. The fee is visible before the creator signs and is sent to the
             treasury in the same transaction.
           </p>

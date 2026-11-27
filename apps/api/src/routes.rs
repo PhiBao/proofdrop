@@ -149,6 +149,7 @@ async fn get_draw(
                 index: e.idx as u32,
                 address: e.address,
                 handle: e.handle,
+                agent_id: e.agent_id,
             })
             .collect(),
     }))
@@ -189,6 +190,7 @@ async fn list_entries(
             index: e.idx as u32,
             address: e.address,
             handle: e.handle,
+            agent_id: e.agent_id,
         })
         .collect();
     Ok(Json(json!({ "entries": entries, "count": entries.len() })))
@@ -245,6 +247,9 @@ async fn enter(
     if req.handle.as_ref().map(|h| h.len() > 50).unwrap_or(false) {
         return Err(ApiError::BadRequest("handle must be at most 50 characters".into()));
     }
+    if req.agent_id.as_ref().map(|h| h.len() > 100).unwrap_or(false) {
+        return Err(ApiError::BadRequest("agentId must be at most 100 characters".into()));
+    }
     let expected = entry_message(state.cfg.chain_id, state.cfg.contract, id, address);
     if req.message.trim() != expected {
         return Err(ApiError::BadRequest(
@@ -278,7 +283,7 @@ async fn enter(
     .await?
     {
         return Ok(Json(json!({
-            "entry": { "index": existing.idx, "address": existing.address, "handle": existing.handle },
+            "entry": { "index": existing.idx, "address": existing.address, "handle": existing.handle, "agentId": existing.agent_id },
             "duplicate": true,
             "message": expected,
         })));
@@ -295,12 +300,13 @@ async fn enter(
     }
 
     sqlx::query(
-        "INSERT INTO entries (draw_id, idx, address, handle, signature, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO entries (draw_id, idx, address, handle, agent_id, signature, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(id as i64)
     .bind(index)
     .bind(&address_lower)
     .bind(req.handle.as_deref())
+    .bind(req.agent_id.as_deref())
     .bind(&req.signature)
     .bind(now)
     .execute(&state.db)
@@ -309,7 +315,7 @@ async fn enter(
     let _ = sync::sync_one(&state, id).await;
 
     Ok(Json(json!({
-        "entry": { "index": index, "address": address_lower, "handle": req.handle },
+        "entry": { "index": index, "address": address_lower, "handle": req.handle, "agentId": req.agent_id },
         "duplicate": false,
         "message": expected,
     })))

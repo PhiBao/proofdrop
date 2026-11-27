@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { api, type Proof } from '../api'
 import { shortAddress, shortHash, okb, formatDate } from '../lib/format'
+import { activeChain, nativeSymbol } from '../wagmi'
 
 export function ProofPage() {
   const { id: rawId } = useParams()
@@ -83,7 +84,7 @@ export function ProofPage() {
       <section className="proof-summary">
         <div>
           <span className="mono-label">PRIZE</span>
-          <strong>{okb(draw.prize)} OKB</strong>
+          <strong>{okb(draw.prize)} {nativeSymbol}</strong>
         </div>
         <div>
           <span className="mono-label">WINNER</span>
@@ -102,7 +103,7 @@ export function ProofPage() {
       <section className="proof-section">
         <div className="proof-section-head">
           <span className="mono-label">01 · THE SEED</span>
-          <span className="mono">captured from X Layer</span>
+          <span className="mono">captured from {activeChain.name}</span>
         </div>
         <p className="proof-lede">
           The entrant list was committed before this block existed. Its hash is the only
@@ -194,7 +195,7 @@ export function ProofPage() {
           <span className="mono">no ProofDrop server required</span>
         </div>
         <p className="proof-lede">
-          Call the same circuit with the same inputs from any X Layer RPC. The output bytes and
+          Call the same circuit with the same inputs from any {activeChain.name} RPC. The output bytes and
           the accumulator must match the table above.
         </p>
         <div className="verify-command">
@@ -225,7 +226,7 @@ export function ProofPage() {
           <span className="mono-label">WHAT IT DOES NOT PROVE</span>
           <p>
             One signed address per draw plus off-chain review is not proof of personhood.
-            A wallet farm can still enter multiple times. X Layer’s block producer could
+            A wallet farm can still enter multiple times. {activeChain.name}’s block producer could
             theoretically influence the seed block. Both limits are documented in the README
             and in docs/anti-bot.md.
           </p>

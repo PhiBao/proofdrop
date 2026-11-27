@@ -17,6 +17,7 @@ import { CONTRACT_ADDRESS } from '../config'
 import { ConnectButton } from '../components/ConnectButton'
 import { ErrorToast } from '../components/ErrorToast'
 import { activeChain } from '../wagmi'
+import { nativeSymbol } from '../wagmi'
 import { useSwitchToActiveChain } from '../hooks/useActiveChain'
 import { formatDate, okb } from '../lib/format'
 import { friendlyError } from '../lib/errors'
@@ -166,7 +167,7 @@ export function Create() {
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Friday drop: 5 OKB to one entrant"
+                placeholder={`Friday drop: 5 ${nativeSymbol} to one entrant`}
                 maxLength={120}
                 required
               />
@@ -183,7 +184,7 @@ export function Create() {
             </label>
             <div className="field-row">
               <label className="field">
-                <span>Prize (OKB)</span>
+                <span>Prize ({nativeSymbol})</span>
                 <input
                   value={prize}
                   onChange={(e) => setPrize(e.target.value)}
@@ -226,10 +227,10 @@ export function Create() {
           </fieldset>
 
           <div className="fee-summary">
-            <div><span>Prize escrow</span><strong>{okb(prizeWei)} OKB</strong></div>
-            <div><span>Protocol fee</span><strong>{okb(fee)} OKB</strong></div>
-            <div className="fee-total"><span>You pay</span><strong>{okb(total)} OKB</strong></div>
-            <p className="mono">Fee is {config.data ? (config.data.feeBps / 100).toFixed(2) : '1.00'}% with a {config.data ? okb(config.data.minFee) : '0.0001'} OKB minimum.</p>
+            <div><span>Prize escrow</span><strong>{okb(prizeWei)} {nativeSymbol}</strong></div>
+            <div><span>Protocol fee</span><strong>{okb(fee)} {nativeSymbol}</strong></div>
+            <div className="fee-total"><span>You pay</span><strong>{okb(total)} {nativeSymbol}</strong></div>
+            <p className="mono">Fee is {config.data ? (config.data.feeBps / 100).toFixed(2) : '1.00'}% with a {config.data ? okb(config.data.minFee) : '0.0001'} {nativeSymbol} minimum.</p>
           </div>
 
           <div className="create-submit">
@@ -249,7 +250,7 @@ export function Create() {
                 {step === 'escrowing' && 'Escrowing prize…'}
                 {step === 'metadata' && 'Publishing metadata…'}
                 {step === 'done' && 'Draw is live'}
-                {step === 'idle' && (feeReady ? `Escrow ${okb(total)} OKB` : 'Reading fee…')}
+                {step === 'idle' && (feeReady ? `Escrow ${okb(total)} {nativeSymbol}` : 'Reading fee…')}
               </button>
             )}
             {wrongChain && (
@@ -266,7 +267,7 @@ export function Create() {
             </div>
             <h3>{title || 'Your draw title'}</h3>
             <div className="preview-prize">
-              {prize || '0'}<small>OKB</small>
+              {prize || '0'}<small>{nativeSymbol}</small>
             </div>
             <p>{description || 'Your description will appear here for entrants.'}</p>
             <div className="preview-meta">

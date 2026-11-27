@@ -35,6 +35,7 @@ pub struct EntryRow {
     pub idx: i64,
     pub address: String,
     pub handle: Option<String>,
+    pub agent_id: Option<String>,
     pub created_at: i64,
 }
 
@@ -43,6 +44,7 @@ pub struct EntryView {
     pub index: u32,
     pub address: String,
     pub handle: Option<String>,
+    pub agent_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -126,6 +128,7 @@ pub struct EntryRequest {
     pub signature: String,
     pub message: String,
     pub handle: Option<String>,
+    pub agent_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

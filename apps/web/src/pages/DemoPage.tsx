@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { activeChain } from '../wagmi'
 
 const chapters = [
   { at: 0, label: 'The problem' },
@@ -31,7 +32,7 @@ export function DemoPage() {
           <h1>The whole loop,<br />in one take.</h1>
           <p className="page-sub">
             A creator escrows a prize, a demo wallet enters the open draw, and a settled
-            draw replays through its own circuit. Every transaction shown is on X Layer
+            draw replays through its own circuit. Every transaction shown is on {activeChain.name}
             mainnet.
           </p>
         </div>
@@ -85,7 +86,7 @@ export function DemoPage() {
           <p>
             Draw #2 is the live open draw. The demo wallet signs a real entry, and the
             public list grows to four. Draw #1, “First Silicon,” is the settled proof:
-            winner index 0, 0.001 OKB paid, and a replay command anyone can run.
+            winner index 0, 0.001 BNB paid, and a replay command anyone can run.
           </p>
           <div className="demo-links">
             <Link to="/d/2" className="text-link">Enter the open draw →</Link>

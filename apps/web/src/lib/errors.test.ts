@@ -20,7 +20,7 @@ describe('friendlyError', () => {
 
   it('maps insufficient funds', () => {
     expect(friendlyError(new Error('insufficient funds for gas * price + value'))).toBe(
-      'Not enough OKB to cover the prize and network fee.',
+      'Not enough native token to cover the prize and network fee.',
     )
   })
 })

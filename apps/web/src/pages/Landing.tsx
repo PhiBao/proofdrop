@@ -5,6 +5,8 @@ import { api } from '../api'
 import { DrawCard } from '../components/DrawCard'
 import { Countdown } from '../components/Countdown'
 import { formatDate, okb, shortAddress, shortHash } from '../lib/format'
+import { nativeSymbol } from '../wagmi'
+import { activeChain } from '../wagmi'
 
 export function Landing() {
   const config = useQuery({ queryKey: ['config'], queryFn: api.getConfig })
@@ -31,7 +33,7 @@ export function Landing() {
     <div className="landing">
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow mono">VERIFIABLE GIVEAWAYS · X LAYER</span>
+          <span className="eyebrow mono">VERIFIABLE GIVEAWAYS · {activeChain.name.toUpperCase()}</span>
           <h1>
             Giveaways
             <br />
@@ -40,7 +42,7 @@ export function Landing() {
             to trust.
           </h1>
           <p className="hero-sub">
-            Escrow the prize on X Layer. Let a taped-out circuit pick the winner.
+            Escrow the prize on {activeChain.name}. Let a taped-out circuit pick the winner.
             Publish a proof page that outlives the post.
           </p>
           <div className="hero-actions">
@@ -57,7 +59,7 @@ export function Landing() {
           <div className="hero-facts">
             <span><strong>{stats.data?.draws ?? '—'}</strong> {drawLabel}</span>
             <span><strong>{stats.data?.entries ?? '—'}</strong> {entryLabel}</span>
-            <span><strong>{stats.data ? okb(stats.data.paidWei, 3) : '—'}</strong> OKB paid</span>
+            <span><strong>{stats.data ? okb(stats.data.paidWei, 3) : '—'}</strong> {nativeSymbol} paid</span>
           </div>
         </div>
 
@@ -74,7 +76,7 @@ export function Landing() {
               <div className="stage-title">{focus.title || `Draw #${focus.id}`}</div>
               <div className="stage-prize">
                 <span>{okb(focus.prize)}</span>
-                <small>OKB</small>
+                <small>{nativeSymbol}</small>
               </div>
               <div className="stage-grid">
                 {featured ? (
@@ -170,7 +172,7 @@ export function Landing() {
           <li>
             <span className="step-num mono">03</span>
             <h3>Lock + seed</h3>
-            <p>Entries close, the list root is committed, and a future X Layer block hash is captured.</p>
+            <p>Entries close, the list root is committed, and a future {activeChain.name} block hash is captured.</p>
           </li>
           <li>
             <span className="step-num mono">04</span>
@@ -185,7 +187,7 @@ export function Landing() {
           <span className="eyebrow mono">THE DECISION LAYER</span>
           <h2>The picker is a circuit.</h2>
           <p>
-            ProofDrop calls a TapeOut processor on X Layer. Four 17-bit inputs are derived from
+            ProofDrop calls a TapeOut processor on {activeChain.name}. Four 17-bit inputs are derived from
             the captured block hash; the circuit returns four 9-bit values. Concatenated, they
             form a 36-bit number. The winner is that number modulo the entrant count.
           </p>

@@ -4,6 +4,7 @@ import type { Draw } from '../api'
 import { Countdown } from './Countdown'
 import { StatusChip } from './StatusChip'
 import { okb, shortAddress } from '../lib/format'
+import { nativeSymbol } from '../wagmi'
 
 export function DrawCard({ draw, index }: { draw: Draw; index: number }) {
   const title = draw.title || `Draw #${draw.id}`
@@ -16,7 +17,7 @@ export function DrawCard({ draw, index }: { draw: Draw; index: number }) {
       <h3>{title}</h3>
       <div className="draw-card-prize">
         <span className="prize-number">{okb(draw.prize)}</span>
-        <span className="prize-unit">OKB</span>
+        <span className="prize-unit">{nativeSymbol}</span>
       </div>
       <div className="draw-card-meta">
         <span>{draw.entryCount} {draw.entryCount === 1 ? 'entry' : 'entries'}</span>

@@ -17,6 +17,7 @@ import { StatusChip } from '../components/StatusChip'
 import { ConnectButton } from '../components/ConnectButton'
 import { ErrorToast } from '../components/ErrorToast'
 import { activeChain } from '../wagmi'
+import { nativeSymbol } from '../wagmi'
 import { useSwitchToActiveChain } from '../hooks/useActiveChain'
 import { formatDate, okb, shortAddress, shortHash } from '../lib/format'
 import { friendlyError } from '../lib/errors'
@@ -31,6 +32,7 @@ export function DrawPage() {
   const { writeContractAsync } = useWriteContract()
   const [claimHash, setClaimHash] = useState<`0x${string}` | undefined>()
   const [handle, setHandle] = useState('')
+  const [agentId, setAgentId] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const wrongChain = isConnected && chainId !== activeChain.id
@@ -88,6 +90,7 @@ export function DrawPage() {
         signature,
         message: signed,
         handle: handle.trim() || undefined,
+        agentId: agentId.trim() || undefined,
       })
     },
     onSuccess: () => {
@@ -115,7 +118,7 @@ export function DrawPage() {
     mutationFn: () => api.draw(id),
     onSuccess: () => {
       setError(null)
-      setMessage('Draw executed and settled on X Layer.')
+      setMessage(`Draw executed and settled on ${activeChain.name}.`)
       drawQuery.refetch()
     },
     onError: (err: Error) => { setMessage(null); setError(friendlyError(err)) },
@@ -224,7 +227,7 @@ export function DrawPage() {
               <span className="mono-label">PRIZE ESCROWED</span>
               <div className="prize-stage-number">
                 {okb(draw.prize)}
-                <small>OKB</small>
+                <small>{nativeSymbol}</small>
               </div>
             </div>
             <div className="prize-stage-meta">
@@ -285,6 +288,15 @@ export function DrawPage() {
                         onChange={(e) => setHandle(e.target.value)}
                         placeholder="@yourhandle"
                         maxLength={50}
+                      />
+                    </label>
+                    <label className="field entry-handle">
+                      <span>Agent ID (optional)</span>
+                      <input
+                        value={agentId}
+                        onChange={(e) => setAgentId(e.target.value)}
+                        placeholder="yourname.ai"
+                        maxLength={100}
                       />
                     </label>
                     {wrongChain ? (
@@ -396,6 +408,7 @@ export function DrawPage() {
                   <span>#</span>
                   <span>ENTRANT</span>
                   <span>HANDLE</span>
+                  <span>AGENT ID</span>
                   <span>STATUS</span>
                 </div>
                 {draw.entries.map((entry) => {
@@ -406,6 +419,7 @@ export function DrawPage() {
                       <span className="mono">{String(entry.index).padStart(3, '0')}</span>
                       <span className="mono">{shortAddress(entry.address, 6)}{isMine ? ' · you' : ''}</span>
                       <span>{entry.handle ?? '—'}</span>
+                      <span className="mono">{entry.agentId ?? '—'}</span>
                       <span className="mono">{isWinnerRow ? 'WINNER' : 'IN'}</span>
                     </div>
                   )
@@ -419,7 +433,7 @@ export function DrawPage() {
           <div className="side-card">
             <span className="mono-label">TRUST CHAIN</span>
             <ol className="timeline">
-              <TimelineStep done label="Prize escrowed" detail={`${okb(draw.prize)} OKB`} />
+              <TimelineStep done label="Prize escrowed" detail={`${okb(draw.prize)} ${nativeSymbol}`} />
               <TimelineStep done={closed} label="Entries closed" detail={formatDate(draw.closeTime)} />
               <TimelineStep done={Boolean(draw.entriesRoot)} label="List committed" detail={draw.entriesRoot ? shortHash(draw.entriesRoot) : 'pending'} />
               <TimelineStep done={Boolean(draw.seed)} label="Seed captured" detail={draw.seed ? shortHash(draw.seed) : 'pending'} />
@@ -436,7 +450,7 @@ export function DrawPage() {
               <div><dt>Circuit</dt><dd className="mono">#{config.data?.circuitId ?? '—'}</dd></div>
               <div><dt>Seed block</dt><dd className="mono">{draw.seedBlock ?? '—'}</dd></div>
               <div><dt>Entries root</dt><dd className="mono">{draw.entriesRoot ? shortHash(draw.entriesRoot) : '—'}</dd></div>
-              <div><dt>Escrow</dt><dd className="mono">{okb(draw.prize)} OKB</dd></div>
+              <div><dt>Escrow</dt><dd className="mono">{okb(draw.prize)} {nativeSymbol}</dd></div>
             </dl>
           </div>
 

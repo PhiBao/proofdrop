@@ -29,7 +29,19 @@ export const xlayer = defineChain({
   },
 })
 
-export const activeChain = CHAIN_ID === 196 ? xlayer : xlayerTestnet
+export const bsc = defineChain({
+  id: 56,
+  name: 'BNB Smart Chain',
+  nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+  rpcUrls: {
+    default: { http: ['https://bsc-dataseed.binance.org'] },
+  },
+  blockExplorers: {
+    default: { name: 'BscScan', url: 'https://bscscan.com' },
+  },
+})
+
+export const activeChain = CHAIN_ID === 196 ? xlayer : CHAIN_ID === 56 ? bsc : xlayerTestnet
 
 export const wagmiConfig =
   CHAIN_ID === 196
@@ -40,12 +52,22 @@ export const wagmiConfig =
           196: http(RPC_URL),
         },
       })
-    : createConfig({
-        chains: [xlayerTestnet],
-        connectors: [injected()],
-        transports: {
-          1952: http(RPC_URL),
-        },
-      })
+    : CHAIN_ID === 56
+      ? createConfig({
+          chains: [bsc],
+          connectors: [injected()],
+          transports: {
+            56: http(RPC_URL),
+          },
+        })
+      : createConfig({
+          chains: [xlayerTestnet],
+          connectors: [injected()],
+          transports: {
+            1952: http(RPC_URL),
+          },
+        })
+
+export const nativeSymbol = activeChain.nativeCurrency.symbol
 
 export { EXPLORER }

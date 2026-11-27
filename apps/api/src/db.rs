@@ -72,6 +72,7 @@ async fn migrate(pool: &SqlitePool) -> anyhow::Result<()> {
             idx INTEGER NOT NULL,
             address TEXT NOT NULL,
             handle TEXT,
+            agent_id TEXT,
             signature TEXT,
             created_at INTEGER NOT NULL,
             PRIMARY KEY (draw_id, address),

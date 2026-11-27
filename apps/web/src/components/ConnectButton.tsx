@@ -91,7 +91,7 @@ export function ConnectButton() {
         <div className="wallet-menu">
           <div className="wallet-menu-head">
             <span className="mono-label">CONNECT</span>
-            <span className="mono">X Layer</span>
+            <span className="mono">{activeChain.name}</span>
           </div>
           {connectors.map((connector) => (
             <button

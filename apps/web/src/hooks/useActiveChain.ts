@@ -117,7 +117,7 @@ export function useSwitchToActiveChain() {
       })
       return true
     } catch (cause) {
-      const message = (cause as Error).message ?? 'Could not switch to X Layer.'
+      const message = (cause as Error).message ?? 'Could not switch to the active network.'
       setError(
         message.includes('User rejected') || message.includes('rejected')
           ? 'The network switch was rejected in your wallet.'

@@ -33,6 +33,7 @@ export type Entry = {
   index: number
   address: string
   handle: string | null
+  agentId?: string | null
 }
 
 export type DrawDetail = Draw & {
@@ -137,7 +138,7 @@ export const api = {
     ),
   getMerkle: (id: number) => request<MerkleResponse>(`/draws/${id}/merkle`),
   getProof: (id: number) => request<Proof>(`/draws/${id}/proof`),
-  enter: (id: number, body: { address: string; signature: string; message: string; handle?: string }) =>
+  enter: (id: number, body: { address: string; signature: string; message: string; handle?: string; agentId?: string }) =>
     request<{ entry: Entry; duplicate: boolean; message: string }>(`/draws/${id}/entries`, {
       method: 'POST',
       body: JSON.stringify(body),

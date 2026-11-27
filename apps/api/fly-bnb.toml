@@ -1,0 +1,36 @@
+app = "proofdrop-bnb-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  DATABASE_URL = "sqlite:///data/bnb.db"
+  RPC_URL = "https://bsc-dataseed.binance.org"
+  CHAIN_ID = "56"
+  CONTRACT_ADDRESS = "0x81175AaAC5Fa0873e64480502566Fe993bB88e62"
+  PROCESSOR_ADDRESS = "0xbf611deb879894f4d076c57e314514266bbab678"
+  CIRCUIT_ID = "1"
+  EXPLORER_URL = "https://bscscan.com"
+  PUBLIC_BASE_URL = "https://proofdrop-bnb-api.fly.dev"
+  DEMO_MODE = "false"
+  RUST_LOG = "info,proofdrop_api=info"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/health"
+
+[mounts]
+  source = "proofdrop_bnb_data"
+  destination = "/data"

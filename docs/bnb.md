@@ -1,0 +1,60 @@
+# BNB Chain edition
+
+Built for the Binance Wallet × BNB Chain Agent ID Hackathon.
+
+## On-chain objects
+
+| Item | Value |
+|---|---|
+| TapeOut processor | `0xbf611deb879894f4d076c57e314514266bbab678` |
+| Circuit | `#1` |
+| Circuit info | 17 inputs, 9 outputs, 0 state, 403 NAND |
+| Escrow | `0x81175AaAC5Fa0873e64480502566Fe993bB88e62` |
+| DeWEB container | `0x3354beDA96458b6DBF0117c9f558Cc29D476f9BA` |
+| Factory | `0x68224F668083c29e9800Be2a646d42d18cedF7e2` |
+
+Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`.
+
+## Hosting
+
+| Surface | URL |
+|---|---|
+| Web | https://proofdrop-bnb.pages.dev |
+| API | https://proofdrop-bnb-api.fly.dev |
+| Explorer | https://bscscan.com |
+| Network switch in footer | links to the X Layer app |
+
+## Agent ID integration
+
+- Entry form accepts an optional `agentId` such as `alice.ai`.
+- API stores the Agent ID with the signed entry and shows it in the public entrant list.
+- Contract exposes two on-chain join paths:
+  - `joinAgent(id, agentId)` — direct transaction, agent pays gas.
+  - `joinAgentWithSignature(id, agent, agentId, signature)` — gasless relayed transaction; relayer pays gas and the contract binds the agent address.
+- Both emit `AgentJoined(id, agent, agentId)` for public verification.
+
+The Merkle leaf remains `keccak256(abi.encodePacked(uint32(index), address))` so the existing settlement proof stays valid. The Agent ID is identity metadata bound by the on-chain event.
+
+## Funding
+
+Opening the DeWEB container costs `0.012 BNB`. The BNB DomainBinding monthly fee is `0`, so name binding is free apart from gas. Circuit tape-out costs `0.0002 BNB` plus 403 transistor tokens.
+
+A $20-scale prize needs about `0.036 BNB` at current prices. Check the deployer balance before creating the open draw.
+
+## Deploy
+
+```bash
+./scripts/deploy-bnb.sh
+cd apps/api && flyctl deploy --config fly-bnb.toml
+```
+
+Build the web with:
+
+```bash
+VITE_API_URL=https://proofdrop-bnb-api.fly.dev \
+VITE_CHAIN_ID=56 \
+VITE_CONTRACT_ADDRESS=0x81175AaAC5Fa0873e64480502566Fe993bB88e62 \
+VITE_RPC_URL=https://bsc-dataseed.binance.org \
+VITE_EXPLORER_URL=https://bscscan.com \
+pnpm --dir apps/web build
+```

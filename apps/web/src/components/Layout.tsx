@@ -34,7 +34,7 @@ export function Layout() {
         <div className="header-right">
           <span className="network-badge mono">
             <span className="dot dot-good" />
-            {activeChain.id === 196 ? 'X LAYER' : 'X LAYER TESTNET'}
+            {activeChain.id === 196 ? 'X LAYER' : activeChain.id === 56 ? 'BNB CHAIN' : 'X LAYER TESTNET'}
           </span>
           <ConnectButton />
         </div>
@@ -67,12 +67,12 @@ export function Layout() {
       <footer className="site-footer">
         <div className="footer-brand">
           <Logo />
-          <p className="footer-line">Prize escrow and verifiable draws on X Layer.</p>
+          <p className="footer-line">Prize escrow and verifiable draws on {activeChain.name}.</p>
         </div>
         <div className="footer-cols">
           <div>
             <span className="mono-label">PROTOCOL</span>
-            <a href="https://web3.okx.com/xlayer" target="_blank" rel="noreferrer">X Layer ↗</a>
+            <a href={activeChain.blockExplorers.default.url} target="_blank" rel="noreferrer">{activeChain.name} ↗</a>
             <a href="https://tapeout.net" target="_blank" rel="noreferrer">TapeOut ↗</a>
             <a href="https://fabx.tech" target="_blank" rel="noreferrer">FabX ↗</a>
           </div>
@@ -81,6 +81,9 @@ export function Layout() {
             <a href="https://1-2-413.tapekit.org" target="_blank" rel="noreferrer">DeWEB proof ↗</a>
             <Link to="/demo">Demo</Link>
             <a href="https://github.com/PhiBao/proofdrop" target="_blank" rel="noreferrer">Source ↗</a>
+            <a href={activeChain.id === 56 ? 'https://proofdrop.uconfidant.tech' : 'https://proofdrop-bnb.pages.dev'}>
+              {activeChain.id === 56 ? 'X Layer app ↗' : 'BNB Chain app ↗'}
+            </a>
           </div>
           <div>
             <span className="mono-label">CONNECT</span>
@@ -88,7 +91,7 @@ export function Layout() {
           </div>
         </div>
         <p className="footer-fine mono">
-          NO CUSTODIAN · NO ORACLE · CIRCUIT-DECIDED · X LAYER {activeChain.id}
+          NO CUSTODIAN · NO ORACLE · CIRCUIT-DECIDED · {activeChain.name.toUpperCase()} {activeChain.id}
         </p>
       </footer>
     </div>

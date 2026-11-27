@@ -33,11 +33,11 @@ export function friendlyError(error: unknown): string {
   }
 
   if (/insufficient funds|exceeds balance|insufficient balance/i.test(message)) {
-    return 'Not enough OKB to cover the prize and network fee.'
+    return 'Not enough native token to cover the prize and network fee.'
   }
 
   if (/chain mismatch|wrong chain|does not match the target chain/i.test(message)) {
-    return 'Switch your wallet to X Layer and try again.'
+    return 'Switch your wallet to the active network and try again.'
   }
 
   if (/nonce too low|replacement transaction underpriced/i.test(message)) {
