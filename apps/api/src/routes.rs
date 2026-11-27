@@ -244,6 +244,21 @@ async fn enter(
     Json(req): Json<EntryRequest>,
 ) -> Result<Json<Value>, ApiError> {
     let (address, address_lower) = normalize_address(&req.address)?;
+
+    if state.cfg.chain_id == 56 {
+        let claimed = req.agent_id.as_deref().ok_or_else(|| {
+            ApiError::BadRequest("Agent ID is required on BNB Chain".into())
+        })?;
+        let ok = chain::verify_agent_id(&state.cfg.rpc_url, address, claimed)
+            .await
+            .map_err(ApiError::internal)?;
+        if !ok {
+            return Err(ApiError::BadRequest(
+                "Agent ID does not belong to this wallet".into(),
+            ));
+        }
+    }
+
     if req.handle.as_ref().map(|h| h.len() > 50).unwrap_or(false) {
         return Err(ApiError::BadRequest("handle must be at most 50 characters".into()));
     }

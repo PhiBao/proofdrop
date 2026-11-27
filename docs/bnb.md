@@ -19,7 +19,8 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 
 | Surface | URL |
 |---|---|
-| Web | https://proofdrop-bnb.pages.dev |
+| Web | https://proofdrop.uconfidant.tech/bnb/ |
+| Separate deployment (fallback) | https://proofdrop-bnb.pages.dev |
 | API | https://proofdrop-bnb-api.fly.dev |
 | Explorer | https://bscscan.com |
 | Network switch in footer | links to the X Layer app |

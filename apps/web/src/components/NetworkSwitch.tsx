@@ -4,8 +4,8 @@ import { useLocation } from 'react-router-dom'
 import { activeChain } from '../wagmi'
 
 const networks = [
-  { id: 196, label: 'X Layer', base: 'https://proofdrop.uconfidant.tech' },
-  { id: 56, label: 'BNB Chain', base: 'https://proofdrop-bnb.pages.dev' },
+  { id: 196, label: 'X Layer', path: '/' },
+  { id: 56, label: 'BNB Chain', path: '/bnb' },
 ]
 
 export function NetworkSwitch() {
@@ -45,7 +45,7 @@ export function NetworkSwitch() {
             <a
               key={network.id}
               className="menu-item"
-              href={`${network.base}${path}`}
+              href={network.path}
               onClick={() => setOpen(false)}
             >
               <span className={network.id === activeChain.id ? 'dot dot-good' : 'dot dot-muted'} />

@@ -5,7 +5,7 @@
 ProofDrop is a verifiable giveaway protocol for creators. A creator escrows a prize on X Layer, entrants sign free entries, and a taped-out TapeOut circuit — not a server, not an oracle, not the creator — decides the winner. Every draw ends with a permanent proof page that anyone can replay.
 
 - **Live app:** https://proofdrop.uconfidant.tech/
-- **BNB Chain edition:** https://proofdrop-bnb.pages.dev/ (Agent ID, circuit #1, same proof model)
+- **BNB Chain edition:** https://proofdrop.uconfidant.tech/bnb/ (Agent ID, circuit #1, same proof model)
 - **API:** https://proofdrop-api.fly.dev
 - **Demo video:** https://proofdrop.uconfidant.tech/demo (100 seconds, captions)
 - **Demo proof:** https://proofdrop.uconfidant.tech/d/1/proof

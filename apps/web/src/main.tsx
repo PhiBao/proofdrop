@@ -14,6 +14,7 @@ import App from './App'
 import { wagmiConfig } from './wagmi'
 
 const Router = import.meta.env.VITE_HASH_ROUTER === '1' ? HashRouter : BrowserRouter
+const basename = (import.meta.env.VITE_BASENAME as string | undefined) || undefined
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,7 +29,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-        <Router>
+        <Router basename={basename}>
           <App />
         </Router>
       </QueryClientProvider>

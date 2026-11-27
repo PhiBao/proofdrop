@@ -291,7 +291,7 @@ export function DrawPage() {
                       />
                     </label>
                     <label className="field entry-handle">
-                      <span>Agent ID (optional)</span>
+                      <span>Agent ID {activeChain.id === 56 ? '(required)' : '(optional)'}</span>
                       <input
                         value={agentId}
                         onChange={(e) => setAgentId(e.target.value)}

@@ -44,6 +44,12 @@ sol! {
         function claim() external;
         function refund(uint256 id) external;
     }
+
+    #[sol(rpc)]
+    contract AgentIdAbi {
+        function handleOf(address owner) external view returns (string memory);
+        function balanceOf(address owner) external view returns (uint256);
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -263,4 +269,28 @@ pub async fn eval(
         .call()
         .await?;
     Ok(out.to_vec())
+}
+
+pub const AGENT_ID_REGISTRY: &str = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
+
+/// Verify that the entrant address currently owns the claimed `.ai` handle.
+pub async fn verify_agent_id(
+    rpc_url: &str,
+    entrant: Address,
+    agent_id: &str,
+) -> Result<bool> {
+    let claimed = agent_id.trim().to_lowercase();
+    let handle = claimed.strip_suffix(".ai").unwrap_or(&claimed);
+    if handle.is_empty() || handle.len() > 100 {
+        return Ok(false);
+    }
+
+    let provider = provider(rpc_url)?;
+    let registry = AgentIdAbi::new(AGENT_ID_REGISTRY.parse()?, &provider);
+    let balance = registry.balanceOf(entrant).call().await?;
+    if balance == U256::ZERO {
+        return Ok(false);
+    }
+    let actual = registry.handleOf(entrant).call().await?;
+    Ok(actual.eq_ignore_ascii_case(handle))
 }
