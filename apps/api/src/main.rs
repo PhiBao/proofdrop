@@ -28,7 +28,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!(
         chain = cfg.chain_id,
         contract = %cfg.contract,
-        rpc = %cfg.rpc_url,
+        rpc = %redact_url(&cfg.rpc_url),
         "starting proofdrop api"
     );
 
@@ -54,4 +54,11 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!(port = cfg.port, "listening");
     axum::serve(listener, app).await?;
     Ok(())
+}
+
+fn redact_url(value: &str) -> String {
+    match value.rfind('/') {
+        Some(index) if index > 8 => format!("{}…", &value[..=index]),
+        _ => value.to_string(),
+    }
 }

@@ -234,7 +234,7 @@ export function ProofPage() {
       </section>
 
       <footer className="proof-foot">
-        <span className="mono">PROOFDROP · DRAW #{proof.drawId} · X LAYER</span>
+        <span className="mono">PROOFDROP · DRAW #{proof.drawId} · {activeChain.name.toUpperCase()}</span>
         <Link to={`/d/${draw.id}`} className="mono text-link">Back to the draw →</Link>
       </footer>
     </article>

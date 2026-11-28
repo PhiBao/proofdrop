@@ -103,11 +103,11 @@ export function ConnectButton() {
                 setOpen(false)
               }}
             >
-              {connector.name === 'Injected' ? 'Browser / OKX Wallet' : connector.name}
+              {connector.name === 'Injected' ? (activeChain.id === 56 ? 'Browser / Binance Wallet' : 'Browser / OKX Wallet') : connector.name}
             </button>
           ))}
-          <a className="menu-item subtle" href="https://web3.okx.com/download" target="_blank" rel="noreferrer">
-            Get OKX Wallet ↗
+          <a className="menu-item subtle" href={activeChain.id === 56 ? 'https://www.binance.com/en/download' : 'https://web3.okx.com/download'} target="_blank" rel="noreferrer">
+            {activeChain.id === 56 ? 'Get Binance Wallet ↗' : 'Get OKX Wallet ↗'}
           </a>
           {error && <p className="menu-error">{friendlyError(error)}</p>}
         </div>

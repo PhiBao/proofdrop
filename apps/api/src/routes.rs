@@ -167,7 +167,7 @@ async fn config(State(state): State<AppState>) -> Result<Json<Value>, ApiError> 
         "rounds": rounds,
         "explorer": state.cfg.explorer,
         "publicBaseUrl": state.cfg.public_base_url,
-        "currency": "OKB",
+        "currency": if state.cfg.chain_id == 56 { "BNB" } else { "OKB" },
         "feeBps": fee_bps,
         "minFee": min_fee,
         "demoMode": state.cfg.demo_mode,

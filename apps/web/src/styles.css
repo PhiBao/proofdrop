@@ -2904,3 +2904,28 @@ button.network-badge {
   border-color: var(--red);
   color: var(--red);
 }
+
+/* Keep dropdowns inside the viewport on phones. The entry panel also has a
+   ConnectButton, whose menu would otherwise open off the left edge. */
+@media (max-width: 560px) {
+  .wallet-menu {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    top: auto;
+    width: auto;
+    min-width: 0;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    box-shadow: 0 -4px 0 var(--orange);
+    z-index: 100;
+  }
+
+  .network-menu {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    min-width: 0;
+  }
+}

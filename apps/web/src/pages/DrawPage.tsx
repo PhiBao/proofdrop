@@ -386,7 +386,7 @@ export function DrawPage() {
                 ) : (
                   <div className="entry-actions">
                     <ConnectButton />
-                    <span className="mono subtle-text">OKX Wallet or any browser wallet.</span>
+                    <span className="mono subtle-text">{activeChain.id === 56 ? 'Binance Wallet or any browser wallet.' : 'OKX Wallet or any browser wallet.'}</span>
                   </div>
                 )}
               </>

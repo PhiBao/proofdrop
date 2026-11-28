@@ -57,7 +57,7 @@ export function DemoPage() {
 
       <div className="demo-meta mono">
         <span>1920×1080 · 100 SECONDS · ENGLISH CAPTIONS</span>
-        <span>RECORDED ON X LAYER MAINNET</span>
+        <span>ORIGINAL X LAYER DEMO · CIRCUIT ALSO ON BNB CHAIN</span>
       </div>
 
       <div className="demo-grid">

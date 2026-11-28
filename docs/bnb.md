@@ -22,6 +22,7 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 | Web | https://proofdrop.uconfidant.tech/bnb/ |
 | Separate deployment (fallback) | https://proofdrop-bnb.pages.dev |
 | API | https://proofdrop-bnb-api.fly.dev |
+| API RPC | Chainstack BSC mainnet, stored as a Fly secret; never exposed to the browser |
 | Explorer | https://bscscan.com |
 | Network switch in header | dropdown at the badge position |
 | Current draw | `#3`, open, Agent ID verification draw |
