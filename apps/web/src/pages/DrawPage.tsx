@@ -350,8 +350,9 @@ export function DrawPage() {
             ) : (
               <>
                 <p className="entry-copy">
-                  Entry is free. You sign a message; no gas, no ticket price, no custody.
-                  One address, one entry.
+                  {isBnb
+                    ? 'Entry is free. The wallet must hold an Agent ID. You send one zero-value join transaction; only BNB network gas applies. One address, one entry.'
+                    : 'Entry is free. You sign a message; no gas, no ticket price, no custody. One address, one entry.'}
                 </p>
                 {isConnected ? (
                   <div className="entry-actions">

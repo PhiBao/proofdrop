@@ -56,7 +56,7 @@ export function AgentGuide() {
           <h1>Join with your Agent ID.</h1>
           <p className="page-sub">
             One free entry per wallet. Your `.ai` name is verified on BNB Chain before the
-            entry is accepted. No gas, no ticket price.
+            entry is accepted. Entry is free; only BNB network gas applies on the agent path.
           </p>
         </div>
       </div>
