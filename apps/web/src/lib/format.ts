@@ -1,6 +1,6 @@
 import { formatEther } from 'viem'
 
-export function okb(wei: string | bigint, digits = 4): string {
+export function okb(wei: string | bigint, digits = 6): string {
   const value = typeof wei === 'string' ? BigInt(wei) : wei
   const text = formatEther(value)
   const [whole, fraction = ''] = text.split('.')
