@@ -5,6 +5,7 @@ import { ConnectButton } from './ConnectButton'
 import { NetworkSwitch } from './NetworkSwitch'
 import { Logo } from './Logo'
 import { activeChain } from '../wagmi'
+import { CONTRACT_ADDRESS } from '../config'
 import { useSwitchToActiveChain } from '../hooks/useActiveChain'
 
 const nav = [
@@ -79,6 +80,7 @@ export function Layout() {
             <a href="https://1-2-413.tapekit.org" target="_blank" rel="noreferrer">DeWEB proof ↗</a>
             <Link to="/demo">Demo</Link>
             {activeChain.id === 56 && <Link to="/agent-guide">Agent guide</Link>}
+            <a href={`${activeChain.blockExplorers.default.url}/address/${CONTRACT_ADDRESS}`} target="_blank" rel="noreferrer">Escrow contract ↗</a>
             <a href="https://github.com/PhiBao/proofdrop" target="_blank" rel="noreferrer">Source ↗</a>
             <a href={activeChain.id === 56 ? 'https://proofdrop.uconfidant.tech' : 'https://proofdrop-bnb.pages.dev'}>
               {activeChain.id === 56 ? 'X Layer app ↗' : 'BNB Chain app ↗'}
