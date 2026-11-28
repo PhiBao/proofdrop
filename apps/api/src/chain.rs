@@ -45,6 +45,7 @@ sol! {
         function claim() external;
         function refund(uint256 id) external;
         function joinAgent(uint256 id, string calldata agentId) external;
+        event AgentJoined(uint256 indexed id, address indexed agent, string agentId);
     }
 
     #[sol(rpc)]

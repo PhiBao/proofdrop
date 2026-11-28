@@ -14,6 +14,7 @@ export function AgentGuide() {
   const fullPrompt = [
     `Join ProofDrop draw ${drawId} on BNB Chain with my Binance Agentic Wallet.`,
     'Do not install any skill or run npx. Use only your built-in Agentic Wallet tools.',
+    '0. Run `baw wallet settings --json`. If devMode.enabled is false or expired, stop and tell me to enable Developer Mode in Binance App → Agentic Wallet → Settings. Do not preview or execute until it is on.',
     '1. Run `baw wallet status --json` and `baw wallet address --json`.',
     '2. Run `baw wallet agent-id --json`. If no .ai name is claimed, stop and tell me to claim one in Binance App → Web3 Wallet → Agent ID.',
     `3. Fetch ${apiJoin} using the address from step 1. The API resolves my Agent ID on BNB Chain and returns the contract calldata.`,
@@ -55,6 +56,20 @@ export function AgentGuide() {
           </p>
         </div>
       </div>
+
+      <section className="guide-panel">
+        <span className="mono-label">0 · ENABLE DEVELOPER MODE FIRST</span>
+        <p>
+          Contract preview and execution are blocked until Developer Mode is on. In the Binance
+          app: <strong>Wallet → Agentic Wallet → Settings → Developer Mode</strong>. Read the
+          risk warning and approve the signature the app shows. It stays on for 7 days and the
+          wallet balance must be under the Developer Mode cap.
+        </p>
+        <p>
+          Then tell the agent: <strong>“Developer mode is enabled, continue.”</strong> If the
+          agent says preview is blocked, repeat this step before anything else.
+        </p>
+      </section>
 
       <section className="guide-panel">
         <span className="mono-label">1 · OPEN BINANCE AI PRO</span>
@@ -130,8 +145,9 @@ export function AgentGuide() {
       <section className="guide-panel guide-help">
         <span className="mono-label">TROUBLESHOOTING</span>
         <p>
-          The app detects your Agent ID automatically when your wallet is connected on BNB
-          Chain. If it says “No Agent ID on this wallet”, claim one in Binance AI Pro first.
+          If preview fails with a developer-mode error, enable Developer Mode in the Binance app
+          before continuing. The app detects your Agent ID automatically when your wallet is
+          connected on BNB Chain. If it says “No Agent ID on this wallet”, claim one in Binance AI Pro first.
           If it says “belongs to another wallet”, use the name shown in the green detection
           message.
         </p>

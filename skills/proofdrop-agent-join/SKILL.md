@@ -36,6 +36,14 @@ This file is a reference for the agent. If the agent already understands these s
 
 ## Flow
 
+### 0. Check Developer Mode first
+
+```bash
+baw wallet settings --json
+```
+
+If `devMode.enabled` is false or `devMode.expiresAt` is in the past, stop before preview. Tell the user to enable it in the Binance App → Agentic Wallet → Settings → Developer Mode, read the risk warning, and approve the signature. It is valid for 7 days. Do not run `contract-call preview` or `execute` until it is on.
+
 ### 1. Read the user's request
 
 Extract the draw ID. If the user said "draw 5", use `5`. If no number is given, use the newest open draw from the API:
