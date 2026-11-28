@@ -110,5 +110,11 @@ async fn migrate(pool: &SqlitePool) -> anyhow::Result<()> {
             .context("adding agent_id column")?;
     }
 
+    // Drop accidental placeholder rows created by an older sync path.
+    sqlx::query("DELETE FROM draws WHERE close_time = 0 AND entry_count = 0")
+        .execute(pool)
+        .await
+        .context("removing empty placeholder draws")?;
+
     Ok(())
 }

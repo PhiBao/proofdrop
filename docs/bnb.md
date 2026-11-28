@@ -10,6 +10,7 @@ Built for the Binance Wallet × BNB Chain Agent ID Hackathon.
 | Circuit | `#1` |
 | Circuit info | 17 inputs, 9 outputs, 0 state, 403 NAND |
 | Escrow v3 | `0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775` |
+| Verified interaction | Agent `kiter.ai` joined draw #1, tx `0xdb9c4bbb…a08d96` |
 | Old escrow | `0x81175AaAC5Fa0873e64480502566Fe993bB88e62` (test draws only) |
 | DeWEB container | `0x3354beDA96458b6DBF0117c9f558Cc29D476f9BA` |
 | Factory | `0x68224F668083c29e9800Be2a646d42d18cedF7e2` |
@@ -26,7 +27,8 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 | API RPC | Chainstack BSC mainnet, stored as a Fly secret; never exposed to the browser |
 | Explorer | https://bscscan.com |
 | Network switch in header | dropdown at the badge position |
-| Current draw | `#1` “ProofDrop v3 Test Draw”, 0.0001 BNB, 1-hour window |
+| Current draw | `#2` “ProofDrop Agent Giveaway”, 0.03999 BNB, open until Dec 8 23:59 UTC |
+| Test draw | `#1` “ProofDrop v3 Test Draw”, 0.0001 BNB, closed |
 | Agent guide | `/bnb/#/agent-guide` |
 | Agent skill | `skills/proofdrop-agent-join/SKILL.md` (reference only; Binance AI Pro uses built-in tools) |
 | Address-based join API | `GET /agent-join/{id}?address=0x…` |
