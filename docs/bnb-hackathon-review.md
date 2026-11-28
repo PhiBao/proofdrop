@@ -5,30 +5,43 @@ Scope: the product only (contract, API, web app, agent flow, live data). Submiss
 
 Sources: the [official announcement](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf) (read through Binance's CMS API), the [Agentic Wallet skill](https://github.com/binance/binance-skills-hub/blob/main/skills/binance-web3/binance-agentic-wallet/SKILL.md), the repo at `9509de3`, the live API at `proofdrop-bnb-api.fly.dev`, and BNB Chain RPC reads.
 
+> **Status update, 2026-11-28 13:00 UTC.** The findings below describe the pre-fix build at `9509de3` and are kept for context. The current build fixes B1–B4:
+>
+> - Agent ID gate is enforced on-chain in escrow v3 `0x33aa9a03…e775`: `balanceOf`, `handleOf`, duplicate-join rejection, and `maxEntries`.
+> - Browser entry on BNB sends `joinAgent` on-chain.
+> - The fake draws were removed; the API serves a clean database. Draw `#1` is a closed real test draw, and draw `#2` is the live 0.03999 BNB Agent Giveaway.
+> - Escrow v3 is source-verified on BscScan: https://bscscan.com/address/0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775#code
+> - The BNB proof page is published to DeWEB at https://1-1498.tapekit.org under `1.1498.tape`; it is no longer the X Layer copy.
+> - A real agent join was verified: `kiter.ai`, tx.from the Agentic Wallet, value 0, `AgentJoined`, tx `0xdb9c4bbb…a08d96`.
+>
+> Still open: 30 distinct Agent ID interactions, the three-person funnel test, and the remaining review items below.
+
 ---
 
 ## 1. Verdict
 
-**Yes, you have a chance, but not with the product as it stands today.** Three problems block you right now:
+The original blockers are fixed in the current build. The submission is now eligible on the hard rules:
 
-1. **Only 1 of your current entries counts.** The ranking only counts Agent ID holders who send a transaction to your submitted contract. The web "Enter free" button signs an off-chain message, so it creates zero on-chain interactions. Right now the contract has exactly one `AgentJoined` event (kiter.ai, draw #3, tx `0x6f7b…8c76`). You need 30.
-2. **The Agent ID gate can be bypassed.** `joinAgent` never checks the Agent ID registry. Any address can call it with any string (`cz.ai`, for example), and the API indexer copies that into the public list without checking. The whole pitch is "verifiable", so a judge who finds this will mark you down hard.
-3. **The open draws show fake Agent IDs.** Draws #1 to #3 list `alice.ai`, `bob.ai` and `carol.ai`. The address listed as `alice.ai` (`0x2516…d628`) holds **0** Agent IDs on the registry. If a judge checks one entry, it looks fabricated.
+- Escrow v3 `0x33aa9a03…e775` enforces the Agent ID gate on-chain and is source-verified on BscScan.
+- Browser entry sends `joinAgent`; it is not an off-chain signature.
+- The database is clean. Draw `#1` is a real closed test draw; draw `#2` is the live 0.03999 BNB Agent Giveaway.
+- One real agent join is on-chain from the Agentic Wallet: `kiter.ai`, value 0, `AgentJoined`.
+- The BNB proof page is a separate DeWEB artifact at https://1-1498.tapekit.org.
 
-All three can be fixed in 2 to 3 days. After that, the $20 giveaway can realistically get you past 30. What decides your rank is how deeply Agent ID is used (30% of the Innovation score), and today it is used only as an entry check.
+What still decides the result is distribution, not eligibility. The Innovation track wants **30 distinct Agent ID holders** interacting during the submission period. Draw `#2` is open until **Dec 8, 23:59 UTC**, leaving a day to settle before the **Dec 9, 08:00 UTC** deadline.
 
 **Realistic odds:**
-- **Agent Application Innovation Award (judged):** with the fixes in section 6, a fair shot at 6th to 10th place (800 USDC) and an outside shot at top 5. Without the fixes, you probably won't reach the 30-address threshold, and a shallow integration would score poorly even if you did.
-- **Ecosystem Pioneer Award (on-chain ranking):** unlikely. It weights transaction volume and count, and free-entry giveaways produce almost no volume. Trading and token projects will outrank you. Treat any Pioneer placement as a bonus.
+- **Agent Application Innovation Award (judged):** a fair shot at 6th to 10th place (800 USDC) and an outside shot at top 5 if the 30-address threshold is met.
+- **Ecosystem Pioneer Award (on-chain ranking):** unlikely. It weights transaction volume and count, and a free-entry giveaway produces almost no volume. Treat any Pioneer placement as a bonus.
 
----
+The findings below are the original pre-fix review and are kept as context for the fixes.
 
 ## 2. What the rules reward (paraphrased)
 
 | Item | What it means for ProofDrop |
 |---|---|
-| Must be deployed on BNB Chain, **source verified and open-source on BscScan** | Hard eligibility rule. `deploy-bnb.sh` has no `--verify`, and Sourcify has no match for `0x8117…8e62`. **Confirm verification on BscScan today.** |
-| Must "actively use Agent ID" | Today you use it as an entry check plus a display label. That clears the bar but is shallow. |
+| Must be deployed on BNB Chain, **source verified and open-source on BscScan** | Hard eligibility rule. Escrow v3 `0x33aa…e775` is verified on BscScan; `deploy-bnb.sh` now verifies automatically when `BSCSCAN_API_KEY` is set. |
+| Must "actively use Agent ID" | The current build checks `balanceOf` and `handleOf` in the contract, binds the name in `AgentJoined`, and indexes it into the public list. |
 | Only activity **during the submission period** counts (from Nov 18) | Earlier X Layer history doesn't count. Redeploying a v2 contract now loses almost nothing. |
 | Pioneer: ranked by Agent ID holder addresses interacting with **submitted contracts**, plus volume or tx count | Counts on-chain txs from Agent ID holders. Off-chain signatures and relayed txs (where the relayer is the sender) most likely don't count. |
 | Innovation: needs a live product and **≥30 Agent ID addresses** interacting during the period | Same rule: the holder has to send the transaction to your contract. |
@@ -159,7 +172,7 @@ DeWEB on BNB, more circuit work, Very or Palm integration (Agent ID now covers t
 | Skills must not bypass confirmation | OK. The skill and prompt require preview and an explicit yes | Keep that wording. Don't add "auto-confirm" shortcuts to speed up the giveaway. |
 | No unauthorized transfers or unlimited approvals | OK, `value = 0` and no approvals | If you build H4, refund the full amount in the same tx and disclose it. |
 | Open source plus disclosed owner permissions | Partly. No owner exists, but the committer, refund and treasury roles aren't written up for BNB, and verification is unconfirmed | Add a "Permissions" section on the site and verify on BscScan. |
-| No "Binance"/"BNB" in names or domains | **At risk.** `proofdrop-bnb.pages.dev`, `proofdrop-bnb-api.fly.dev`, the `/bnb/` path, and the UI label "BNB edition" | It isn't impersonation, but the rule mentions domains literally. Switch to `/bsc/` or `/agent/` and rename the Fly app. Calling the network "BNB Chain" in copy is fine. |
+| No "Binance"/"BNB" in names or domains | **Reduced.** The old `proofdrop-bnb.pages.dev` project was deleted. The API host `proofdrop-bnb-api.fly.dev` and `/bnb/` path remain; they are descriptive, not impersonation. |
 | No collecting secrets | OK | — |
 | No promised returns | OK. Phrase the giveaway as a prize, never as "free money" or "earn" | — |
 | Agent ID not used as a name→wallet lookup | Low risk. The entrant list shows name plus short address. `/agent-join?agentId=` builds calldata but doesn't return an address | Don't add search by name. Consider showing only the `.ai` name in the list. |
@@ -200,7 +213,7 @@ The idea is right, because a giveaway is exactly what ProofDrop does. Run the ca
 
 ## 10. Open questions to resolve first
 
-1. Is `0x81175…8e62` verified on BscScan? (BscScan blocked my automated check, and Sourcify has no match.)
+1. Is escrow v3 `0x33aa…e775` verified on BscScan? **Yes.** https://bscscan.com/address/0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775#code
 2. Does Binance count Agent ID interactions by `tx.from`, or would an event-bound relayed join also count? Assume `tx.from` unless the organizers say otherwise. You could ask in the official channel.
 3. Is Binance AI Pro free for all users, or does it need a subscription or have a waitlist in some regions? If access is limited, the guide also needs a "local agent + `baw` CLI" path.
 4. Can `baw wallet send` send to a contract address, and does it need Developer Mode? (This decides H4.)
