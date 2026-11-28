@@ -250,7 +250,7 @@ export function Create() {
                 {step === 'escrowing' && 'Escrowing prize…'}
                 {step === 'metadata' && 'Publishing metadata…'}
                 {step === 'done' && 'Draw is live'}
-                {step === 'idle' && (feeReady ? `Escrow ${okb(total)} {nativeSymbol}` : 'Reading fee…')}
+                {step === 'idle' && (feeReady ? `Escrow ${okb(total)} ${nativeSymbol}` : 'Reading fee…')}
               </button>
             )}
             {wrongChain && (

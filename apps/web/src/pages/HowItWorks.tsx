@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { activeChain, nativeSymbol } from '../wagmi'
+import { DEWEB_NAME, DEWEB_URL } from '../config'
 
 export function HowItWorks() {
   return (
@@ -121,7 +122,13 @@ winnerIndex = accumulator % entryCount`}</pre>
           </div>
           <div className="verify-row">
             <span className="mono-label">DEWEB</span>
-            <p>The static proof for draw #1 is live at <a className="text-link" href="https://1-2-413.tapekit.org" target="_blank" rel="noreferrer">1-2-413.tapekit.org</a> under the on-chain name <code>1.2.413.tape</code>. The interactive app remains on Cloudflare Pages.</p>
+            <p>
+              {DEWEB_URL ? (
+                <>The static proof for draw #1 is live at <a className="text-link" href={DEWEB_URL} target="_blank" rel="noreferrer">{DEWEB_URL.replace('https://', '')}</a> under the on-chain name <code>{DEWEB_NAME}</code>. The interactive app remains on Cloudflare Pages.</>
+              ) : (
+                <>The static proof is published separately from the interactive app. The {activeChain.name} copy is linked from the proof page when available.</>
+              )}
+            </p>
           </div>
           <div className="verify-row">
             <span className="mono-label">SIMULATED</span>

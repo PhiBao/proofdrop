@@ -245,6 +245,8 @@ The Vite dev server proxies `/api` to `http://localhost:8090` when `VITE_API_URL
 ```bash
 VITE_API_URL=https://proofdrop-api.fly.dev \
 VITE_CHAIN_ID=196 \
+VITE_DEWEB_URL=https://1-2-413.tapekit.org \
+VITE_DEWEB_NAME=1.2.413.tape \
 VITE_CONTRACT_ADDRESS=0x2D2d8bba04Ed8aF72d989b172725B447D4954eBb \
 VITE_RPC_URL=https://rpc.xlayer.tech \
 VITE_EXPLORER_URL=https://www.okx.com/web3/explorer/xlayer \
@@ -294,7 +296,7 @@ This section is intentionally blunt. The hackathon rules prohibit presenting sim
 | DeWEB proof | Name `1.2.413.tape`, container `0xa5bfe431…535c`, one file `index.html` (11,137 bytes, sha256 `0x1e3c…de0d`). `isLive` and `isContainerLive` return true. |
 | DeWEB transactions | [open](https://www.okx.com/web3/explorer/xlayer/tx/0x9470d6c5d57b5ed801191ee4329a2ead960876690f77884ee1cb965e6c7ea541) · [publish](https://www.okx.com/web3/explorer/xlayer/tx/0xe947a006c51c4f5fcdd63197e1b3f3cd00072952f787e756bce21be682bc29c1) · [bind](https://www.okx.com/web3/explorer/xlayer/tx/0x6f26821a4aa02a51f5a27f10100d6063c2b49a19491d5d174c790f4cf37f2835) |
 | Open judge draw | #2 “The Open Draw”, 0.002 OKB, 30-day window, 4 entries (3 seeded, 1 demo): https://proofdrop.uconfidant.tech/d/2 |
-| BNB Chain edition | Escrow `0x81175…e62`, processor `0xbf611…678`, circuit #1, Agent ID entry: https://proofdrop-bnb.pages.dev |
+| BNB Chain edition | Escrow `0x33aa9a…e775` (verified on BscScan), processor `0xbf611…678`, circuit #1, Agent ID entry: https://proofdrop.uconfidant.tech/bnb/ |
 | Rust API | https://proofdrop-api.fly.dev/health |
 
 ### What is real vs simulated

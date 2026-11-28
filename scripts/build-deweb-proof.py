@@ -8,6 +8,7 @@ can pass the TapeKit 100%-on-chain check.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import html
 import json
@@ -16,8 +17,6 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROOF = ROOT / "apps" / "web" / "public" / "proofs" / "1.json"
-OUT = ROOT / "deweb-proof" / "index.html"
 
 
 def okb(wei: str) -> str:
@@ -35,7 +34,16 @@ def esc(value: object) -> str:
 
 
 def main() -> None:
-    proof = json.loads(PROOF.read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--proof", type=Path, default=ROOT / "apps" / "web" / "public" / "proofs" / "1.json")
+    parser.add_argument("--out", type=Path, default=ROOT / "deweb-proof" / "index.html")
+    parser.add_argument("--network", default="X Layer mainnet")
+    parser.add_argument("--chain-label", default="X LAYER 196")
+    parser.add_argument("--currency", default="OKB")
+    parser.add_argument("--rpc", default="https://rpc.xlayer.tech")
+    parser.add_argument("--escrow", default="0x2D2d8bba04Ed8aF72d989b172725B447D4954eBb")
+    args = parser.parse_args()
+    proof = json.loads(args.proof.read_text())
     draw = proof["draw"]
     rounds = proof["rounds"]
     winner = proof.get("winner") or "—"
@@ -44,6 +52,11 @@ def main() -> None:
     prize = okb(draw["prize"])
     processor = proof["circuit"]["processor"]
     circuit = proof["circuit"]["circuitId"]
+    network = args.network
+    currency = args.currency
+    rpc = args.rpc
+    escrow = args.escrow
+    chain_label = args.chain_label
     rounds_rows = "\n".join(
         f"""<tr>
           <td class="mono">R{r['round']}</td>
@@ -65,8 +78,8 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProofDrop · Draw #1 · First Silicon</title>
-<meta name="description" content="A self-contained proof of the first ProofDrop draw through its own TapeOut circuit on X Layer.">
+<title>ProofDrop · Draw #{str(draw['id']).zfill(4)} · {esc(draw['title'] or 'Untitled draw')}</title>
+<meta name="description" content="A self-contained proof of a ProofDrop draw through its own TapeOut circuit on {esc(network)}.">
 
 <style>
   :root {{ --paper:#f6f0e4; --ink:#171410; --muted:#756b5c; --line:#d8cdb9; --orange:#ff4d00; --green:#1f7a4c; }}
@@ -134,20 +147,20 @@ def main() -> None:
   </div>
 
   <header class="hero">
-    <div class="eyebrow">Draw #{str(draw['id']).zfill(4)} · X Layer mainnet</div>
+    <div class="eyebrow">Draw #{str(draw['id']).zfill(4)} · {esc(network)}</div>
     <h1>{esc(draw['title'] or 'Untitled draw')}</h1>
     <div class="sub">{esc(draw['description'])}</div>
   </header>
 
   <section class="summary">
-    <div><span class="label">Prize</span><strong>{prize} OKB</strong></div>
+    <div><span class="label">Prize</span><strong>{prize} {esc(currency)}</strong></div>
     <div><span class="label">Winner</span><strong class="mono" style="font-size:14px">{esc(winner)}</strong></div>
     <div><span class="label">Winner index</span><strong>{index} <span class="label" style="display:inline">of {count}</span></strong></div>
     <div><span class="label">Closed</span><strong style="font-size:15px">{when(draw['closeTime'])}</strong></div>
   </section>
 
   <section class="section">
-    <div class="section-head"><span class="label">01 · The seed</span><span class="mono">captured from X Layer</span></div>
+    <div class="section-head"><span class="label">01 · The seed</span><span class="mono">captured from {esc(network)}</span></div>
     <p class="lede">The entrant list was committed before this block existed. Its hash is the only unpredictable input to the draw.</p>
     <div class="data">
       <div class="cell"><span class="label">Seed block</span><span class="value">{proof['seedBlock']}</span></div>
@@ -189,24 +202,24 @@ def main() -> None:
 
   <section class="section">
     <div class="section-head"><span class="label">04 · Reproduce it</span><span class="mono">no ProofDrop server required</span></div>
-    <p class="lede">Call the same processor with the same input from any X Layer RPC. The output bytes and the accumulator must match this page. The escrow and settlement transaction are on X Layer mainnet.</p>
-    <div class="verify"><code>cast call {esc(processor)} "eval(uint256,bytes)(bytes)" {circuit} {esc(first['input'])} --rpc-url https://rpc.xlayer.tech</code></div>
+    <p class="lede">Call the same processor with the same input from any {esc(network)} RPC. The output bytes and the accumulator must match this page. The escrow and settlement transaction are on {esc(network)}.</p>
+    <div class="verify"><code>cast call {esc(processor)} "eval(uint256,bytes)(bytes)" {circuit} {esc(first['input'])} --rpc-url {esc(rpc)}</code></div>
     <div class="data" style="margin-top:14px">
-      <div class="cell wide"><span class="label">Escrow</span><span class="value">0x2D2d8bba04Ed8aF72d989b172725B447D4954eBb</span></div>
+      <div class="cell wide"><span class="label">Escrow</span><span class="value">{esc(escrow)}</span></div>
       <div class="cell wide"><span class="label">Settlement tx</span><span class="value">{esc(draw.get('txHash') or '—')}</span></div>
     </div>
   </section>
 
   <footer class="foot">
     <span><span class="badge"><span class="dot"></span>100% ON-CHAIN</span></span>
-    <span>PROOFDROP · DRAW #{str(draw['id']).zfill(4)} · X LAYER 196</span>
+    <span>PROOFDROP · DRAW #{str(draw['id']).zfill(4)} · {esc(chain_label)}</span>
   </footer>
 </div>
 </body>
 </html>
 """
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(page)
     digest = hashlib.sha256(page.encode()).hexdigest()
     manifest = {
         "path": "index.html",
@@ -214,9 +227,9 @@ def main() -> None:
         "bytes": len(page.encode()),
         "sha256": "0x" + digest,
     }
-    (OUT.parent / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (args.out.parent / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))
-    print(f"wrote {OUT}")
+    print(f"wrote {args.out}")
 
 
 if __name__ == "__main__":

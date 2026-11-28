@@ -788,12 +788,12 @@ async fn proof(
             "selection": "circuit eval -> per-round 9-bit outputs -> accumulator -> modulo entrant count",
         },
         "verify": {
-            "rpc": state.cfg.rpc_url,
+            "rpc": state.cfg.public_rpc_url,
             "command": format!(
                 "cast call {} \"eval(uint256,bytes)(bytes)\" {} 0x000000 --rpc-url {}",
                 format!("{:#x}", state.cfg.processor),
                 state.cfg.circuit_id,
-                state.cfg.rpc_url
+                state.cfg.public_rpc_url
             )
         }
     })))

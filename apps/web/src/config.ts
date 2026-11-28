@@ -15,6 +15,9 @@ export const EXPLORER =
   (import.meta.env.VITE_EXPLORER_URL as string | undefined) ??
   'https://www.okx.com/web3/explorer/xlayer'
 
+export const DEWEB_URL = (import.meta.env.VITE_DEWEB_URL as string | undefined) ?? ''
+export const DEWEB_NAME = (import.meta.env.VITE_DEWEB_NAME as string | undefined) ?? ''
+
 export const APP_NAME = 'ProofDrop'
 export const APP_TAGLINE = 'Giveaways no one has to trust.'
 

@@ -8,7 +8,7 @@ metadata:
   author: PhiBao
   version: '1.0.0'
   chain: '56'
-  contract: '0x81175AaAC5Fa0873e64480502566Fe993bB88e62'
+  contract: '0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775'
   api: 'https://proofdrop-bnb-api.fly.dev'
   site: 'https://proofdrop.uconfidant.tech/bnb/'
 ---
@@ -185,7 +185,7 @@ In every case the skill reads the Agent ID from the wallet. It never asks the us
 | Item | Address |
 |---|---|
 | BNB Chain ID | 56 |
-| ProofDrop escrow | `0x81175AaAC5Fa0873e64480502566Fe993bB88e62` |
+| ProofDrop escrow | `0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775` |
 | TapeOut processor | `0xbf611deb879894f4d076c57e314514266bbab678` |
 | Circuit | `#1` |
 | SPACE ID Agent ID registry | `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F` |

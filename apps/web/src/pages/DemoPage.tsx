@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+
+import { DEWEB_URL } from '../config'
 import { activeChain } from '../wagmi'
 
 const chapters = [
@@ -91,9 +93,11 @@ export function DemoPage() {
           <div className="demo-links">
             <Link to="/d/2" className="text-link">Enter the open draw →</Link>
             <Link to="/d/1/proof" className="text-link">Open the proof →</Link>
-            <a href="https://1-2-413.tapekit.org" target="_blank" rel="noreferrer" className="text-link">
-              DeWEB copy ↗
-            </a>
+            {DEWEB_URL && (
+              <a href={DEWEB_URL} target="_blank" rel="noreferrer" className="text-link">
+                DeWEB copy ↗
+              </a>
+            )}
             <a href="https://github.com/PhiBao/proofdrop" target="_blank" rel="noreferrer" className="text-link">
               Source ↗
             </a>

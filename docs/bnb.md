@@ -11,9 +11,9 @@ Built for the Binance Wallet × BNB Chain Agent ID Hackathon.
 | Circuit info | 17 inputs, 9 outputs, 0 state, 403 NAND |
 | Escrow v3 | `0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775` |
 | Verified interaction | Agent `kiter.ai` joined draw #1; tx.from is the Agentic Wallet, value 0, event `AgentJoined`; tx `0xdb9c4bbb…a08d96` |
-| BscScan verification | Submitted, awaiting BscScan queue confirmation |
-| Old escrow | `0x81175AaAC5Fa0873e64480502566Fe993bB88e62` (test draws only) |
+| BscScan verification | Verified: https://bscscan.com/address/0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775#code |
 | DeWEB container | `0x3354beDA96458b6DBF0117c9f558Cc29D476f9BA` |
+| DeWEB proof | https://1-1498.tapekit.org · name `1.1498.tape` |
 | Factory | `0x68224F668083c29e9800Be2a646d42d18cedF7e2` |
 
 Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`.
@@ -23,9 +23,8 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 | Surface | URL |
 |---|---|
 | Web | https://proofdrop.uconfidant.tech/bnb/ |
-| Separate deployment (fallback) | https://proofdrop-bnb.pages.dev |
 | API | https://proofdrop-bnb-api.fly.dev |
-| API RPC | Chainstack BSC mainnet, stored as a Fly secret; never exposed to the browser |
+| API RPC | Chainstack BSC mainnet, stored as a Fly secret; the proof API exposes only the public BSC RPC |
 | Explorer | https://bscscan.com |
 | Network switch in header | dropdown at the badge position |
 | Current draw | `#2` “ProofDrop Agent Giveaway”, 0.03999 BNB, open until Dec 8 23:59 UTC |
@@ -41,7 +40,7 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 ## Agent ID integration
 
 - Entry form detects the `.ai` name from the connected wallet and shows it as a read-only verified chip. The contract itself requires `balanceOf(agent) > 0`, reads `handleOf(agent)`, rejects a spoofed string, rejects duplicate joins, and enforces `maxEntries`. The indexer separately imports the `AgentJoined` events.
-- API stores the Agent ID with the signed entry and shows it in the public entrant list.
+- The API indexes the Agent ID from `AgentJoined` events and shows it in the public entrant list.
 - Contract exposes two on-chain join paths:
   - `joinAgent(id, agentId)` — direct transaction, agent pays gas.
   - `joinAgentWithSignature(id, agent, agentId, signature)` — gasless relayed transaction; relayer pays gas and the contract binds the agent address.
@@ -56,7 +55,7 @@ The Merkle leaf remains `keccak256(abi.encodePacked(uint32(index), address))` so
 
 Opening the DeWEB container costs `0.012 BNB`. The BNB DomainBinding monthly fee is `0`, so name binding is free apart from gas. Circuit tape-out costs `0.0002 BNB` plus 403 transistor tokens.
 
-A $20-scale prize needs about `0.036 BNB` at current prices. Check the deployer balance before creating the open draw.
+The current Agent giveaway is escrowed with `0.03999 BNB`. Check the deployer balance before creating another draw; the remaining balance covers gas.
 
 ## Deploy
 
@@ -70,8 +69,10 @@ Build the web with:
 ```bash
 VITE_API_URL=https://proofdrop-bnb-api.fly.dev \
 VITE_CHAIN_ID=56 \
-VITE_CONTRACT_ADDRESS=0x81175AaAC5Fa0873e64480502566Fe993bB88e62 \
-VITE_RPC_URL=https://bsc-dataseed.binance.org \
+VITE_DEWEB_URL=https://1-1498.tapekit.org \
+VITE_DEWEB_NAME=1.1498.tape \
+VITE_CONTRACT_ADDRESS=0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775 \
+VITE_RPC_URL=https://bsc-rpc.publicnode.com \
 VITE_EXPLORER_URL=https://bscscan.com \
 pnpm --dir apps/web build
 ```
