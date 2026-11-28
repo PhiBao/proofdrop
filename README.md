@@ -2,17 +2,18 @@
 
 **Giveaways no one has to trust.**
 
-ProofDrop is a verifiable giveaway protocol for creators. A creator escrows a prize on X Layer, entrants sign free entries, and a taped-out TapeOut circuit — not a server, not an oracle, not the creator — decides the winner. Every draw ends with a permanent proof page that anyone can replay.
+ProofDrop is a verifiable giveaway protocol for creators. It runs on **X Layer** and **BNB Chain**. A creator escrows a prize, entrants join, and a taped-out TapeOut circuit — not a server, not an oracle, not the creator — decides the winner. Every draw ends with a permanent proof page that anyone can replay.
 
-- **Live app:** https://proofdrop.uconfidant.tech/
-- **BNB Chain edition:** https://proofdrop.uconfidant.tech/bnb/ (Agent ID, circuit #1, same proof model)
-- **API:** https://proofdrop-api.fly.dev
+- **X Layer app:** https://proofdrop.uconfidant.tech/
+- **BNB Chain app:** https://proofdrop.uconfidant.tech/bnb/ (Agent ID entry, circuit #1, same proof model)
+- **APIs:** https://proofdrop-api.fly.dev · https://proofdrop-bnb-api.fly.dev
+- **BNB escrow:** `0x33aa9a03…ee775` (source verified on [BscScan](https://bscscan.com/address/0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775#code))
 - **Demo video:** https://proofdrop.uconfidant.tech/demo (100 seconds, captions)
 - **Demo proof:** https://proofdrop.uconfidant.tech/d/1/proof
-- **Network:** X Layer mainnet (chain 196). The live draw is settled on mainnet and calls the real TapeOut circuit; see [Verification](#verification).
+- **Networks:** X Layer mainnet (chain 196) and BNB Smart Chain (chain 56). Both editions settle on mainnet and call the real TapeOut circuit; see [Verification](#verification).
 - **Source:** https://github.com/PhiBao/proofdrop
 - **X:** https://x.com/xProofDrop
-- **Built for:** X Layer TapeOut Accelerate (Build X Series), deadline Dec 7, 2026.
+- **Built for:** X Layer TapeOut Accelerate (Build X Series) and the Binance Wallet × BNB Chain Agent ID Hackathon.
 
 ---
 
@@ -34,7 +35,7 @@ Closed-source pickers, “random” comment tools, and spreadsheet screenshots a
 
 ### The insight
 
-A giveaway does not have a randomness problem. It has a **custody + verifiability** problem. If the prize is escrowed, the entrant list is committed before the seed exists, and the selection function is public logic, then nobody needs to trust the operator. TapeOut makes that selection function a real on-chain circuit with a stable `eval()` interface. X Layer makes the escrow and payout cheap enough to run weekly.
+A giveaway does not have a randomness problem. It has a **custody + verifiability** problem. If the prize is escrowed, the entrant list is committed before the seed exists, and the selection function is public logic, then nobody needs to trust the operator. TapeOut makes that selection function a real on-chain circuit with a stable `eval()` interface. X Layer and BNB Chain make the escrow and payout cheap enough to run weekly.
 
 ### What is new
 
@@ -43,16 +44,16 @@ Before ProofDrop, a creator could choose between:
 - a trusted platform (server-side picker, no proof), or
 - a trusted oracle (VRF subscription, an abstraction you still trust).
 
-ProofDrop makes the decision **legible and replayable**: the seed is a captured X Layer block hash, the entrant list is an index-bound Merkle root, and the winner index is the output of a taped-out NAND/LATCH circuit. The proof page prints every input, every output, and the command to re-run it. The page itself is a static build that can be published to DeWEB, where its bytes are verified against the chain.
+ProofDrop makes the decision **legible and replayable**: the seed is a captured block hash from the active chain, the entrant list is an index-bound Merkle root, and the winner index is the output of a taped-out NAND/LATCH circuit. The proof page prints every input, every output, and the command to re-run it. The page itself is a static build that can be published to DeWEB, where its bytes are verified against the chain.
 
 ---
 
 ## How a draw works
 
-1. **Escrow.** The creator calls `createDraw(prize, closeTime, maxEntries, committer)` with the prize plus a 1% fee (minimum 0.0001 OKB). The contract holds the prize.
-2. **Enter free.** An entrant signs a message binding their wallet to the draw. The API verifies the signature, de-duplicates the address, and appends it to the public list. No gas, no ticket price, no custody.
+1. **Escrow.** The creator calls `createDraw(prize, closeTime, maxEntries, committer)` with the prize plus a 1% fee (minimum 0.0001 OKB on X Layer, 0.0001 BNB on BNB Chain). The contract holds the prize.
+2. **Enter.** On X Layer an entrant signs a free message; no gas, no ticket price, no custody. On BNB Chain the entrant sends a zero-value on-chain `joinAgent` call: the contract checks the wallet's Agent ID with `balanceOf` and `handleOf`, rejects a spoofed name, and records the `.ai` name in `AgentJoined`. Both paths produce one entry per address per draw.
 
-The app targets X Layer mainnet (chain 196). On connect it asks the wallet to switch. If the wallet stays on another network, a network banner and the create/entry controls offer a one-click switch instead of failing with a chain error.
+The app targets X Layer mainnet (chain 196) by default and offers a BNB Chain (chain 56) switch in the header. On connect it asks the wallet to switch to the active chain. If the wallet stays on another network, a network banner and the create/entry controls offer a one-click switch instead of failing with a chain error.
 3. **Commit.** After the entry window closes, the list is hashed into a Merkle root and committed on-chain. The same transaction fixes a future `seedBlock = block.number + 5`.
 4. **Seed.** Anyone calls `captureSeed` within the EVM’s 256-block window. The block hash is stored on-chain.
 5. **Draw.** The contract derives four 17-bit inputs from the seed, calls the TapeOut circuit four times, concatenates the 9-bit outputs into a 36-bit accumulator, and takes it modulo the entrant count.
@@ -82,7 +83,7 @@ The Merkle leaf is `keccak256(abi.encodePacked(uint32(index), winner))`. The pro
 
 TapeOut is the only stack where the selection function can be:
 
-- **public** — the netlist and circuit ID are on X Layer;
+- **public** — the netlist and circuit ID are on both X Layer and BNB Chain;
 - **deterministic** — `eval(circuitId, bytes)` returns the same bytes for the same input;
 - **immutable** — the circuit is an NFT whose logic is burned into chain data;
 - **cheap to call** — `eval` is a read-only call; the draw transaction pays gas for the gate execution;
