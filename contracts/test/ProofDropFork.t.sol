@@ -14,7 +14,7 @@ contract ProofDropForkTest is Test {
 
     function testRealCircuitPreview() public {
         if (block.chainid != 196) return;
-        ProofDrop drop = new ProofDrop(PROCESSOR, CIRCUIT_ID, 100, 0.001 ether, address(this), 4);
+        ProofDrop drop = new ProofDrop(PROCESSOR, CIRCUIT_ID, 100, 0.001 ether, address(this), 4, 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F);
         vm.deal(address(this), 10 ether);
         uint256 close = block.timestamp + 1 hours;
         uint256 id = drop.createDraw{ value: 1 ether + drop.feeFor(1 ether) }(

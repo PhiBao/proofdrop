@@ -1,13 +1,17 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 
+import { api } from '../api'
 import { activeChain } from '../wagmi'
 
 export function AgentGuide() {
   const { id } = useParams()
+  const drawsQuery = useQuery({ queryKey: ['draws'], queryFn: () => api.getDraws(20) })
+  const openDrawId = drawsQuery.data?.draws.find((draw) => draw.status === 'open')?.id
   const [copied, setCopied] = useState(false)
   const [copiedPrompt, setCopiedPrompt] = useState(false)
-  const drawId = id ?? '5'
+  const drawId = id ?? String(openDrawId ?? 1)
   const url = `https://proofdrop.uconfidant.tech/bnb/#/d/${drawId}`
   const apiJoin = `https://proofdrop-bnb-api.fly.dev/agent-join/${drawId}?address=YOUR_WALLET_ADDRESS`
   const message = `Join ProofDrop draw ${drawId} on BNB Chain with my Agent ID\n${url}`

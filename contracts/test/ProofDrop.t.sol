@@ -8,6 +8,7 @@ import { MockProcessor } from "../src/MockProcessor.sol";
 contract ProofDropTest is Test {
     ProofDrop internal drop;
     MockProcessor internal processor;
+    MockAgentIdRegistry internal agentRegistry;
 
     address internal creator = address(0xC0FFEE);
     address internal alice = address(0xA11CE);
@@ -23,7 +24,8 @@ contract ProofDropTest is Test {
 
     function setUp() public {
         processor = new MockProcessor();
-        drop = new ProofDrop(address(processor), 24, FEE_BPS, MIN_FEE, treasury, ROUNDS);
+        agentRegistry = new MockAgentIdRegistry();
+        drop = new ProofDrop(address(processor), 24, FEE_BPS, MIN_FEE, treasury, ROUNDS, address(agentRegistry));
         vm.deal(creator, 100 ether);
     }
 
@@ -222,9 +224,60 @@ contract ProofDropTest is Test {
         drop.draw(id);
         assertEq(drop.getDraw(id).winnerIndex, preview);
     }
+
+    function testJoinRequiresAgentId() public {
+        uint256 id = _create(10);
+        vm.prank(bob);
+        vm.expectRevert(ProofDrop.AgentIdRequired.selector);
+        drop.joinAgent(id, "bob.ai");
+    }
+
+    function testJoinRejectsSpoofedName() public {
+        uint256 id = _create(10);
+        agentRegistry.set(alice, "alice");
+        vm.prank(alice);
+        vm.expectRevert(ProofDrop.AgentIdMismatch.selector);
+        drop.joinAgent(id, "cz.ai");
+    }
+
+    function testJoinPreventsDuplicate() public {
+        uint256 id = _create(10);
+        agentRegistry.set(alice, "alice");
+        vm.prank(alice);
+        drop.joinAgent(id, "alice.ai");
+        vm.prank(alice);
+        vm.expectRevert(ProofDrop.AlreadyJoined.selector);
+        drop.joinAgent(id, "alice.ai");
+    }
+
+    function testJoinRespectsMaxEntries() public {
+        uint256 id = _create(1);
+        agentRegistry.set(alice, "alice");
+        agentRegistry.set(bob, "bob");
+        vm.prank(alice);
+        drop.joinAgent(id, "alice.ai");
+        vm.prank(bob);
+        vm.expectRevert(ProofDrop.InvalidEntryCount.selector);
+        drop.joinAgent(id, "bob.ai");
+    }
 }
 
 contract RejectingWinner {
     // Intentionally no receive/fallback: the settlement push must fail and
     // the prize must remain claimable.
+}
+
+
+contract MockAgentIdRegistry {
+    mapping(address => uint256) public balanceOf;
+    mapping(address => string) internal handles;
+
+    function set(address who, string calldata handle) external {
+        balanceOf[who] = 1;
+        handles[who] = handle;
+    }
+
+    function handleOf(address who) external view returns (string memory) {
+        return handles[who];
+    }
 }

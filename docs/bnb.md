@@ -9,7 +9,8 @@ Built for the Binance Wallet × BNB Chain Agent ID Hackathon.
 | TapeOut processor | `0xbf611deb879894f4d076c57e314514266bbab678` |
 | Circuit | `#1` |
 | Circuit info | 17 inputs, 9 outputs, 0 state, 403 NAND |
-| Escrow | `0x81175AaAC5Fa0873e64480502566Fe993bB88e62` |
+| Escrow v3 | `0x33aa9a03a9a6a2a0d2ebe86c2455744a003ee775` |
+| Old escrow | `0x81175AaAC5Fa0873e64480502566Fe993bB88e62` (test draws only) |
 | DeWEB container | `0x3354beDA96458b6DBF0117c9f558Cc29D476f9BA` |
 | Factory | `0x68224F668083c29e9800Be2a646d42d18cedF7e2` |
 
@@ -25,24 +26,24 @@ Processor and circuit verified: netlist byte-identical to `circuit/draw_mix.hex`
 | API RPC | Chainstack BSC mainnet, stored as a Fly secret; never exposed to the browser |
 | Explorer | https://bscscan.com |
 | Network switch in header | dropdown at the badge position |
-| Current draw | `#3`, open, Agent ID verification draw |
+| Current draw | none yet; v3 is deployed and clean |
 | Agent guide | `/bnb/#/agent-guide` |
 | Agent skill | `skills/proofdrop-agent-join/SKILL.md` (reference only; Binance AI Pro uses built-in tools) |
 | Address-based join API | `GET /agent-join/{id}?address=0x…` |
-| On-chain join sync | `AgentJoined` events indexed into the public entrant list |
+| On-chain join sync | `AgentJoined` events indexed into the public entrant list with a block cursor |
 | Join calldata API | `GET /agent-join/{id}?agentId=kiter.ai` |
 | Auto-switch | Dropdown switch navigates to the other edition; wallet switches to chain 56 or 196 automatically |
 
 ## Agent ID integration
 
-- Entry form requires an `agentId` such as `alice.ai` on BNB Chain. The app reads `balanceOf` and `handleOf` from the SPACE ID registry `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F` and auto-fills the field. It shows a green detection message, a red rejection for a name owned by another wallet, and a link to the agent guide when the wallet has no ID. The API repeats the same check before accepting the entry.
+- Entry form detects the `.ai` name from the connected wallet and shows it as a read-only verified chip. The contract itself requires `balanceOf(agent) > 0`, reads `handleOf(agent)`, rejects a spoofed string, rejects duplicate joins, and enforces `maxEntries`. The indexer separately imports the `AgentJoined` events.
 - API stores the Agent ID with the signed entry and shows it in the public entrant list.
 - Contract exposes two on-chain join paths:
   - `joinAgent(id, agentId)` — direct transaction, agent pays gas.
   - `joinAgentWithSignature(id, agent, agentId, signature)` — gasless relayed transaction; relayer pays gas and the contract binds the agent address.
 - Both emit `AgentJoined(id, agent, agentId)` for public verification.
 - Binance AI must have Developer Mode enabled before preview. The guide tells the agent to check `baw wallet settings --json` first and stop if it is off.
-- The Binance AI path uses built-in `baw` tools only. It reads the wallet address, fetches address-based calldata (the API resolves the Agent ID on-chain), previews a zero-value `joinAgent` call, asks for confirmation, then executes. No skill install or typed Agent ID is required. A wallet without an Agent ID is rejected.
+- The Binance AI path uses built-in `baw` tools only. The browser entry path on BNB sends `joinAgent` on-chain, so it counts as a real contract interaction. It reads the wallet address, fetches address-based calldata (the API resolves the Agent ID on-chain), previews a zero-value `joinAgent` call, asks for confirmation, then executes. No skill install or typed Agent ID is required. A wallet without an Agent ID is rejected.
 
 The Merkle leaf remains `keccak256(abi.encodePacked(uint32(index), address))` so the existing settlement proof stays valid. The Agent ID is identity metadata bound by the on-chain event.
 

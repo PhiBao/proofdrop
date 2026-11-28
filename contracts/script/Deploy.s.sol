@@ -15,6 +15,7 @@ contract Deploy is Script {
         uint256 minFee = vm.envOr("MIN_FEE", uint256(0.0001 ether));
         address treasury = vm.envOr("TREASURY", vm.addr(pk));
         uint8 rounds = uint8(vm.envOr("ROUNDS", uint256(4)));
+        address agentIdRegistry = vm.envOr("AGENT_ID_REGISTRY", address(0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F));
 
         vm.startBroadcast(pk);
 
@@ -26,7 +27,7 @@ contract Deploy is Script {
         }
 
         require(processor != address(0), "PROCESSOR required");
-        ProofDrop drop = new ProofDrop(processor, circuitId, feeBps, minFee, treasury, rounds);
+        ProofDrop drop = new ProofDrop(processor, circuitId, feeBps, minFee, treasury, rounds, agentIdRegistry);
         console.log("ProofDrop", address(drop));
         console.log("processor", processor);
         console.log("circuitId", circuitId);

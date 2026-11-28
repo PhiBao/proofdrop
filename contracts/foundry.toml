@@ -16,3 +16,4 @@ xlayer_testnet = "https://testrpc.xlayer.tech/terigon"
 
 [etherscan]
 xlayer = { key = "${OKLINK_API_KEY}", url = "https://www.oklink.com/api/v5/explorer/contract/verify", chain = "196" }
+bsc = { key = "${BSCSCAN_API_KEY}", url = "https://api.bscscan.com/api", chain = "56" }

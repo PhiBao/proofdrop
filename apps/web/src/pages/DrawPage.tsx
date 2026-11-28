@@ -31,6 +31,7 @@ export function DrawPage() {
   const { signMessageAsync } = useSignMessage()
   const { writeContractAsync } = useWriteContract()
   const [claimHash, setClaimHash] = useState<`0x${string}` | undefined>()
+  const [entryHash, setEntryHash] = useState<`0x${string}` | undefined>()
   const [handle, setHandle] = useState('')
   const [agentId, setAgentId] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -53,6 +54,7 @@ export function DrawPage() {
   })
 
   const claimReceipt = useWaitForTransactionReceipt({ hash: claimHash })
+  const entryReceipt = useWaitForTransactionReceipt({ hash: entryHash })
   const claimable = useReadContract({
     address: CONTRACT_ADDRESS,
     abi: proofDropAbi,
@@ -89,6 +91,16 @@ export function DrawPage() {
     }
   }, [claimReceipt.isSuccess, drawQuery, queryClient, id])
 
+  useEffect(() => {
+    if (!entryReceipt.isSuccess) return
+    setMessage('Confirmed on BNB Chain. Indexing your entry…')
+    const timer = setTimeout(() => {
+      queryClient.invalidateQueries({ queryKey: ['draw', id] })
+      queryClient.invalidateQueries({ queryKey: ['my-entry', id, address] })
+    }, 6000)
+    return () => clearTimeout(timer)
+  }, [address, entryReceipt.isSuccess, id, queryClient])
+
   const myEntry = useMemo(
     () =>
       myEntryQuery.data?.entries[0] ??
@@ -124,25 +136,39 @@ export function DrawPage() {
     mutationFn: async () => {
       if (!address) throw new Error('Connect a wallet first')
       if (chainId !== activeChain.id) throw new Error(`Switch to ${activeChain.name} first`)
-      if (isBnb && agentStatus !== 'ok') {
-        throw new Error(
-          agentStatus === 'none'
-            ? 'No Agent ID on this wallet. Open Binance AI Pro to claim one.'
-            : 'Enter the Agent ID that belongs to this wallet.',
-        )
+      if (isBnb) {
+        if (agentStatus !== 'ok') {
+          throw new Error(
+            agentStatus === 'none'
+              ? 'No Agent ID on this wallet. Open Binance AI Pro to claim one.'
+              : 'Enter the Agent ID that belongs to this wallet.',
+          )
+        }
+        const hash = await writeContractAsync({
+          address: CONTRACT_ADDRESS,
+          abi: proofDropAbi,
+          functionName: 'joinAgent',
+          args: [BigInt(id), `${detectedHandle}.ai`],
+        })
+        setEntryHash(hash)
+        return { mode: 'onchain' as const, hash }
       }
       const signed = entryMessage(id, address)
       const signature = await signMessageAsync({ message: signed })
-      return api.enter(id, {
+      await api.enter(id, {
         address,
         signature,
         message: signed,
         handle: handle.trim() || undefined,
-        agentId: agentId.trim() || undefined,
       })
+      return { mode: 'api' as const }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       setError(null)
+      if (result.mode === 'onchain') {
+        setMessage('Transaction sent. Waiting for BNB Chain confirmation…')
+        return
+      }
       setMessage('You are in. Your entry is on the public list.')
       drawQuery.refetch()
     },
@@ -372,14 +398,16 @@ export function DrawPage() {
                     ) : (
                       <button
                         className="btn btn-solid btn-lg"
-                        disabled={enter.isPending || (isBnb && agentStatus !== 'ok')}
+                        disabled={enter.isPending || entryReceipt.isLoading || (isBnb && agentStatus !== 'ok')}
                         onClick={() => enter.mutate()}
                       >
                         {enter.isPending
-                          ? 'Signing…'
-                          : isBnb && agentStatus !== 'ok'
-                            ? agentStatus === 'loading' ? 'Checking Agent ID…' : 'Agent ID required'
-                            : 'Enter free'}
+                          ? isBnb ? 'Confirm in wallet…' : 'Signing…'
+                          : entryReceipt.isLoading
+                            ? 'Confirming…'
+                            : isBnb && agentStatus !== 'ok'
+                              ? agentStatus === 'loading' ? 'Checking Agent ID…' : 'Agent ID required'
+                              : 'Enter free'}
                       </button>
                     )}
                   </div>

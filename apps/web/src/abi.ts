@@ -131,6 +131,16 @@ export const proofDropAbi = [
       { name: 'prize', type: 'uint256', indexed: false },
     ],
   },
+  {
+    type: 'function',
+    name: 'joinAgent',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'id', type: 'uint256' },
+      { name: 'agentId', type: 'string' },
+    ],
+    outputs: [],
+  },
 ] as const
 
 export const agentIdAbi = [

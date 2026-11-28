@@ -8,6 +8,11 @@ pragma solidity 0.8.28;
 ///      hash, and asks a TapeOut processor to evaluate a circuit. The winner
 ///      index is derived from the circuit output. Payout requires a Merkle
 ///      proof binding the winner address to that index.
+interface IAgentIdRegistry {
+    function balanceOf(address owner) external view returns (uint256);
+    function handleOf(address owner) external view returns (string memory);
+}
+
 contract ProofDrop {
     error NotCreator();
     error NotCommitter();
@@ -25,6 +30,9 @@ contract ProofDrop {
     error Reentrancy();
     error NothingToClaim();
     error BadSignature();
+    error AgentIdRequired();
+    error AgentIdMismatch();
+    error AlreadyJoined();
 
     struct Draw {
         address creator;
@@ -69,6 +77,7 @@ contract ProofDrop {
     uint16 public constant MAX_FEE_BPS = 1_000;
     uint8 public constant MAX_ROUNDS = 8;
 
+    address public immutable agentIdRegistry;
     address public immutable processor;
     uint256 public immutable circuitId;
     address public immutable treasury;
@@ -79,6 +88,8 @@ contract ProofDrop {
     uint256 public nextId = 1;
     mapping(uint256 => Draw) private _draws;
     mapping(address => uint256) public claimable;
+    mapping(uint256 => mapping(address => bool)) public agentJoined;
+    mapping(uint256 => uint32) public agentJoinCount;
     uint256 private _locked = 1;
 
     modifier nonReentrant() {
@@ -94,11 +105,13 @@ contract ProofDrop {
         uint16 feeBps_,
         uint256 minFee_,
         address treasury_,
-        uint8 rounds_
+        uint8 rounds_,
+        address agentIdRegistry_
     ) {
         if (processor_ == address(0) || treasury_ == address(0)) revert InvalidConfig();
         if (feeBps_ > MAX_FEE_BPS || rounds_ == 0 || rounds_ > MAX_ROUNDS) revert InvalidConfig();
         processor = processor_;
+        agentIdRegistry = agentIdRegistry_;
         circuitId = circuitId_;
         feeBps = feeBps_;
         minFee = minFee_;
@@ -149,7 +162,18 @@ contract ProofDrop {
         if (id == 0 || id >= nextId) revert InvalidState();
         Draw storage d = _draws[id];
         if (block.timestamp > d.closeTime || d.entriesRoot != bytes32(0)) revert InvalidState();
-        emit AgentJoined(id, agent, agentId);
+        if (agentJoined[id][agent]) revert AlreadyJoined();
+        if (agentJoinCount[id] >= d.maxEntries) revert InvalidEntryCount();
+
+        IAgentIdRegistry registry = IAgentIdRegistry(agentIdRegistry);
+        if (registry.balanceOf(agent) == 0) revert AgentIdRequired();
+        string memory actual = registry.handleOf(agent);
+        string memory expected = string.concat(actual, ".ai");
+        if (keccak256(bytes(expected)) != keccak256(bytes(agentId))) revert AgentIdMismatch();
+
+        agentJoined[id][agent] = true;
+        agentJoinCount[id] += 1;
+        emit AgentJoined(id, agent, expected);
     }
 
     function createDraw(

@@ -21,7 +21,13 @@ echo "  circuit:   $CIRCUIT_ID"
 echo "  treasury:  $TREASURY"
 echo "  rpc:       $RPC"
 
+VERIFY_ARGS=()
+if [ -n "${BSCSCAN_API_KEY:-}" ]; then
+  VERIFY_ARGS=(--verify --verifier etherscan)
+fi
+
 forge script script/Deploy.s.sol:Deploy \
   --rpc-url "$RPC" \
   --broadcast \
+  "${VERIFY_ARGS[@]}" \
   -vv
