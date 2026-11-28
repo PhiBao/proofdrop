@@ -6,9 +6,22 @@ import { activeChain } from '../wagmi'
 export function AgentGuide() {
   const { id } = useParams()
   const [copied, setCopied] = useState(false)
+  const [copiedPrompt, setCopiedPrompt] = useState(false)
   const drawId = id ?? '5'
   const url = `https://proofdrop.uconfidant.tech/bnb/#/d/${drawId}`
+  const apiJoin = `https://proofdrop-bnb-api.fly.dev/agent-join/${drawId}?address=YOUR_WALLET_ADDRESS`
   const message = `Join ProofDrop draw ${drawId} on BNB Chain with my Agent ID\n${url}`
+  const fullPrompt = [
+    `Join ProofDrop draw ${drawId} on BNB Chain with my Binance Agentic Wallet.`,
+    'Do not install any skill or run npx. Use only your built-in Agentic Wallet tools.',
+    '1. Run `baw wallet status --json` and `baw wallet address --json`.',
+    '2. Run `baw wallet agent-id --json`. If no .ai name is claimed, stop and tell me to claim one in Binance App → Web3 Wallet → Agent ID.',
+    `3. Fetch ${apiJoin} using the address from step 1. The API resolves my Agent ID on BNB Chain and returns the contract calldata.`,
+    '4. Run `baw contract-call preview --binanceChainId 56 --from MY_ADDRESS --to TO --value 0 --inputData INPUT_DATA --json` with the returned values. Show me the parsed call, risks, allowance changes, and authority changes.',
+    '5. Ask me to confirm before executing. Only after I say yes, run `baw contract-call execute --requestId REQUEST_ID --json`.',
+    `6. Verify with https://proofdrop-bnb-api.fly.dev/draws/${drawId}/entries?address=MY_ADDRESS and report my entry index and Agent ID.`,
+    'No token approval. No BNB value. No skill install. Do not sign or execute before I confirm.',
+  ].join('\n')
 
   async function copy() {
     try {
@@ -17,6 +30,16 @@ export function AgentGuide() {
       setTimeout(() => setCopied(false), 1800)
     } catch {
       setCopied(false)
+    }
+  }
+
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(fullPrompt)
+      setCopiedPrompt(true)
+      setTimeout(() => setCopiedPrompt(false), 1800)
+    } catch {
+      setCopiedPrompt(false)
     }
   }
 
@@ -57,7 +80,7 @@ export function AgentGuide() {
           the public API using that address. The API reads your Agent ID from BNB Chain, so you
           never type it.
         </p>
-        <div className="guide-command"><code>https://proofdrop-bnb-api.fly.dev/agent-join/{drawId}?address=YOUR_WALLET_ADDRESS</code></div>
+        <div className="guide-command"><code>{apiJoin}</code></div>
       </section>
 
       <section className="guide-panel">
@@ -78,16 +101,19 @@ export function AgentGuide() {
       </section>
 
       <section className="guide-panel">
-        <span className="mono-label">3 · SEND THIS MESSAGE</span>
-        <p>Paste this into Binance AI Pro. Do not type your Agent ID: the skill reads it from the connected wallet and rejects a wallet without one.</p>
+        <span className="mono-label">3 · COPY THIS FULL PROMPT</span>
+        <p>
+          Paste this into Binance AI Pro. Do not type your Agent ID. The agent reads it from the
+          connected wallet and stops if the wallet has none.
+        </p>
         <div className="guide-command">
-          <code>{message}</code>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copy()}>
-            {copied ? 'Copied' : 'Copy'}
+          <code>{fullPrompt}</code>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyPrompt()}>
+            {copiedPrompt ? 'Copied' : 'Copy prompt'}
           </button>
         </div>
         <p className="guide-note mono">
-          The agent signs one message. ProofDrop records your address and your verified Agent ID.
+          Short version: {message.split('\n')[0]} — but the full prompt above is safer because it forces preview and confirmation.
         </p>
       </section>
 

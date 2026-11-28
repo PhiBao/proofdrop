@@ -341,17 +341,16 @@ export function DrawPage() {
                     <div className="field entry-handle">
                       <span>Agent ID {isBnb ? '(required)' : '(optional)'}</span>
                       {isBnb ? (
-                        <button
-                          type="button"
+                        <Link
                           className={`agent-id-field agent-${agentStatus}`}
-                          onClick={() => { window.location.href = `/agent-guide/${id}` }}
+                          to={`/agent-guide/${id}`}
                         >
                           {agentStatus === 'ok' && `${detectedHandle}.ai · verified`}
                           {agentStatus === 'loading' && 'Checking Agent ID on BNB Chain…'}
                           {agentStatus === 'none' && 'No Agent ID · claim in Binance AI Pro →'}
                           {agentStatus === 'mismatch' && 'Agent ID mismatch · open guide →'}
                           {agentStatus === 'idle' && 'Connect wallet to detect Agent ID →'}
-                        </button>
+                        </Link>
                       ) : (
                         <input
                           value={agentId}
