@@ -18,6 +18,7 @@ ProofDrop lets creators run giveaways without asking anyone to trust a screensho
 
 ## Team
 
+I’m a solo software engineer. I built ProofDrop end to end: the Solidity escrow and settlement flow, the Rust API and indexer, the React app, and the custom TapeOut circuit. My background is full-stack product engineering, with a focus on shipping working systems rather than prototypes. I’m open to finding other teammates, especially around growth, design, and creator partnerships.
 
 ## Short description (≈ 150 words)
 
